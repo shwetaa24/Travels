@@ -1,0 +1,26 @@
+// Dynamic API base URL: automatically uses localhost:5000 on PC
+// or the host LAN IP (e.g. http://192.168.1.37:5000) when opened from a phone!
+export function getApiBase() {
+  if (typeof window === 'undefined') return 'http://localhost:5000';
+  if (window.location.protocol === 'file:') return 'http://localhost:5000';
+  const host = window.location.hostname || 'localhost';
+  return `http://${host}:5000`;
+}
+
+export async function apiFetch(path, options = {}, timeoutMs = 1800) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${getApiBase()}${path}`, {
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      ...options,
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
+  }
+}

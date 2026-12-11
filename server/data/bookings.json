@@ -1,0 +1,280 @@
+[
+  {
+    "id": "KOP-978967",
+    "createdAt": "2026-12-10T10:17:41.137Z",
+    "item": {
+      "type": "flight",
+      "title": "IndiGo (6E-2041): DEL → BOM",
+      "price": 4850,
+      "details": "06:00 - 08:15 • 2h 15m (Non-stop) • Class: Economy",
+      "extra": {
+        "flight": {
+          "id": "FL-601",
+          "airline": "IndiGo",
+          "airlineCode": "6E-2041",
+          "logo": "https://images.unsplash.com/photo-1542296332-2e4473faf563?w=80&auto=format&fit=crop&q=80",
+          "origin": "DEL",
+          "originCity": "New Delhi",
+          "destination": "BOM",
+          "destinationCity": "Mumbai",
+          "departureTime": "06:00",
+          "arrivalTime": "08:15",
+          "duration": "2h 15m",
+          "stops": "Non-stop",
+          "price": 4850,
+          "seatsAvailable": 14,
+          "baggage": "15 kg check-in, 7 kg cabin",
+          "meal": "Paid Meal Available",
+          "aircraft": "Airbus A321neo",
+          "rating": 4.6,
+          "tags": [
+            "Cheapest",
+            "Fastest"
+          ]
+        },
+        "passengers": 1,
+        "travelClass": "Economy",
+        "departDate": "2026-12-05"
+      }
+    },
+    "passenger": {
+      "fullName": "Shweta Jadhav",
+      "email": "shwetajadhav2324@gmail.com",
+      "phone": "7218834640",
+      "age": "22",
+      "gender": "Female",
+      "passportNumber": ""
+    },
+    "pricing": {
+      "basePrice": 4850,
+      "insuranceCost": 499,
+      "transferCost": 850,
+      "total": 6199,
+      "paymentMode": "emi",
+      "emiDetails": {
+        "bank": "HDFC Bank",
+        "tenure": 3,
+        "monthlyEmi": 2066
+      }
+    },
+    "status": "CONFIRMED"
+  },
+  {
+    "id": "KOP-296115",
+    "createdAt": "2026-11-24T10:21:29.198Z",
+    "item": {
+      "type": "bus",
+      "title": "Konduskar Travels (via Raju Travels Agency): CBS Kolhapur → Pune",
+      "price": 850,
+      "details": "Volvo B11R Multi-Axle I-Shift AC Sleeper (2+1) • Dep: 22:30 (CBS Stand) • Seats: L1 • Pickup: CBS Bus Stand (Opposite ST Stand, Mahalaxmi Chambers)",
+      "extra": {
+        "bus": {
+          "id": "BUS-KON-PUN-01",
+          "operator": "Konduskar Travels",
+          "busType": "Volvo B11R Multi-Axle I-Shift AC Sleeper (2+1)",
+          "bookedVia": "Raju Travels Agency (Authorized CBS Counter)",
+          "rating": 4.9,
+          "reviewsCount": 6840,
+          "origin": "CBS Kolhapur",
+          "destination": "Pune",
+          "departureTime": "22:30",
+          "arrivalTime": "03:30 (+1)",
+          "duration": "5h 00m",
+          "fare": 850,
+          "availableSeatsCount": 16,
+          "amenities": [
+            "CBS Boarding Assistance by Raju Travels",
+            "High-Speed USB Charging",
+            "Sanitized Luxury Blankets",
+            "Packaged Water Bottle",
+            "Live GPS Tracking",
+            "Individual AC Vents"
+          ],
+          "dropPoints": [
+            "Katraj Bypass",
+            "Swargate (Opp. ST Stand)",
+            "Chandani Chowk",
+            "Wakad Flyover",
+            "Hinjawadi Phase 1"
+          ],
+          "layout": {
+            "lowerDeck": [
+              {
+                "no": "L1",
+                "type": "single-sleeper",
+                "price": 850,
+                "status": "available"
+              },
+              {
+                "no": "L2",
+                "type": "double-sleeper-window",
+                "price": 850,
+                "status": "available"
+              },
+              {
+                "no": "L3",
+                "type": "double-sleeper-aisle",
+                "price": 850,
+                "status": "available"
+              },
+              {
+                "no": "L4",
+                "type": "single-sleeper",
+                "price": 850,
+                "status": "available"
+              },
+              {
+                "no": "L5",
+                "type": "double-sleeper-window",
+                "price": 850,
+                "status": "ladies"
+              },
+              {
+                "no": "L6",
+                "type": "double-sleeper-aisle",
+                "price": 850,
+                "status": "available"
+              },
+              {
+                "no": "L7",
+                "type": "single-sleeper",
+                "price": 850,
+                "status": "available"
+              },
+              {
+                "no": "L8",
+                "type": "double-sleeper-window",
+                "price": 850,
+                "status": "available"
+              },
+              {
+                "no": "L9",
+                "type": "double-sleeper-aisle",
+                "price": 850,
+                "status": "available"
+              }
+            ],
+            "upperDeck": [
+              {
+                "no": "U1",
+                "type": "single-sleeper",
+                "price": 900,
+                "status": "available"
+              },
+              {
+                "no": "U2",
+                "type": "double-sleeper-window",
+                "price": 900,
+                "status": "available"
+              },
+              {
+                "no": "U3",
+                "type": "double-sleeper-aisle",
+                "price": 900,
+                "status": "booked"
+              },
+              {
+                "no": "U4",
+                "type": "single-sleeper",
+                "price": 900,
+                "status": "available"
+              },
+              {
+                "no": "U5",
+                "type": "double-sleeper-window",
+                "price": 900,
+                "status": "available"
+              },
+              {
+                "no": "U6",
+                "type": "double-sleeper-aisle",
+                "price": 900,
+                "status": "available"
+              },
+              {
+                "no": "U7",
+                "type": "single-sleeper",
+                "price": 900,
+                "status": "available"
+              },
+              {
+                "no": "U8",
+                "type": "double-sleeper-window",
+                "price": 900,
+                "status": "ladies"
+              },
+              {
+                "no": "U9",
+                "type": "double-sleeper-aisle",
+                "price": 900,
+                "status": "available"
+              }
+            ]
+          }
+        },
+        "travelDate": "2026-11-26",
+        "selectedSeats": [
+          "L1"
+        ],
+        "boardingPoint": "CBS Bus Stand (Opposite ST Stand, Mahalaxmi Chambers)",
+        "dropPoint": "Swargate (Opp. ST Stand)"
+      }
+    },
+    "passenger": {
+      "fullName": "Shweta Jadhav",
+      "email": "shwetajadhav2324@gmail.com",
+      "phone": "07218834640",
+      "age": "22",
+      "gender": "Female",
+      "passportNumber": ""
+    },
+    "pricing": {
+      "basePrice": 850,
+      "insuranceCost": 499,
+      "transferCost": 0,
+      "total": 1349,
+      "paymentMode": "emi",
+      "emiDetails": {
+        "bank": "HDFC Bank",
+        "tenure": 6,
+        "monthlyEmi": 225
+      }
+    },
+    "status": "CONFIRMED"
+  },
+  {
+    "id": "KOP-849201",
+    "createdAt": "2026-11-24T08:04:08.427Z",
+    "item": {
+      "type": "bus",
+      "title": "Konduskar Travels - Volvo Multi-Axle AC Sleeper (2+1)",
+      "price": 950,
+      "details": "CBS Kolhapur (22:30) → Pune Swargate (03:30) • 5h 00m"
+    },
+    "passenger": {
+      "fullName": "Prathamesh Patil",
+      "email": "prathamesh.patil@example.com",
+      "phone": "+91 98220 12345",
+      "age": "28",
+      "gender": "Male"
+    },
+    "boardingPoint": "CBS Stand (Opp. ST Stand, Mahalaxmi Chambers)",
+    "dropPoint": "Pune - Swargate (Opposite Mitra Mandal)",
+    "selectedSeats": [
+      "L4",
+      "L5"
+    ],
+    "pricing": {
+      "basePrice": 1900,
+      "insuranceCost": 98,
+      "total": 1998,
+      "paymentMode": "emi",
+      "emiDetails": {
+        "bank": "HDFC Bank",
+        "tenure": 3,
+        "monthlyEmi": 666
+      }
+    },
+    "status": "CONFIRMED"
+  }
+]

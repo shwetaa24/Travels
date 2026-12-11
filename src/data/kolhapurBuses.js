@@ -1,0 +1,517 @@
+// Separated Client-side Fallback Datasets:
+// 1. ST_BUSES_FROM_CBS: State Transport / MSRTC Buses (Shivneri, Shivshahi, Hirkani, Ashwamedh) with 2+2 Seater layouts
+// 2. PRIVATE_TRAVELS_FROM_CBS: Private Luxury AC Sleeper Coaches (Konduskar, VRL, Sanjay, Paulo, SRS) with Lower/Upper Sleeper layouts
+
+export const ST_BOARDING_POINTS = [
+  { id: 'st-cbs-p1', name: 'CBS Kolhapur ST Stand — Platform No. 1 (Pune / Mumbai Bay)', timeOffset: '+0 mins' },
+  { id: 'st-cbs-p3', name: 'CBS Kolhapur ST Stand — Platform No. 3 (Shivneri / Shivshahi Bay)', timeOffset: '+0 mins' },
+  { id: 'st-rankala', name: 'Rankala ST Stand / Gangavesh Stop', timeOffset: '+10 mins' },
+  { id: 'st-shiroli', name: 'Shiroli Naka ST Bus Stop (NH4)', timeOffset: '+25 mins' },
+];
+
+export const TRAVELS_BOARDING_POINTS = [
+  { id: 'bp-cbs', name: 'Shree Travels Agency Counter (Opp. CBS Stand, Mahalaxmi Chambers)', timeOffset: '+0 mins' },
+  { id: 'bp-dabholkar', name: 'Dabholkar Corner (Near HP Petrol Pump / Railway Station)', timeOffset: '+10 mins' },
+  { id: 'bp-kawala', name: 'Kawala Naka (Fire Brigade Station & Water Tank Hub)', timeOffset: '+20 mins' },
+  { id: 'bp-tawade', name: 'Tawade Hotel (Highway Bypass / Toll Plaza NH4)', timeOffset: '+35 mins' },
+  { id: 'bp-shiroli', name: 'Shiroli MIDC Phata (North Highway Toll Check Point)', timeOffset: '+45 mins' },
+];
+
+const makeSeaterLayout = (price) => ([
+  { no: '1W', side: 'left', type: 'window', price, status: 'available' },
+  { no: '2A', side: 'left', type: 'aisle', price, status: 'available' },
+  { no: '3A', side: 'right', type: 'aisle', price, status: 'booked' },
+  { no: '4W', side: 'right', type: 'window', price, status: 'available' },
+  { no: '5W', side: 'left', type: 'window', price, status: 'ladies' },
+  { no: '6A', side: 'left', type: 'aisle', price, status: 'ladies' },
+  { no: '7A', side: 'right', type: 'aisle', price, status: 'available' },
+  { no: '8W', side: 'right', type: 'window', price, status: 'available' },
+  { no: '9W', side: 'left', type: 'window', price, status: 'available' },
+  { no: '10A', side: 'left', type: 'aisle', price, status: 'booked' },
+  { no: '11A', side: 'right', type: 'aisle', price, status: 'available' },
+  { no: '12W', side: 'right', type: 'window', price, status: 'available' },
+  { no: '13W', side: 'left', type: 'window', price, status: 'available' },
+  { no: '14A', side: 'left', type: 'aisle', price, status: 'available' },
+  { no: '15A', side: 'right', type: 'aisle', price, status: 'available' },
+  { no: '16W', side: 'right', type: 'window', price, status: 'available' },
+]);
+
+export const ST_BUSES_FROM_CBS = [
+  {
+    id: 'ST-SHIVNERI-PUN-01',
+    category: 'bus',
+    operator: 'MSRTC Shivneri',
+    serviceTier: 'Volvo AC Seater',
+    busType: 'MSRTC Volvo B11R AC Pushback Seater (2+2)',
+    platform: 'Platform No. 3 (CBS ST Stand)',
+    bookedVia: 'Shree Travels Agency (MSRTC Authorized Counter)',
+    rating: 4.9,
+    reviewsCount: 8920,
+    origin: 'CBS Kolhapur ST Stand',
+    destination: 'Pune',
+    departureTime: '06:30',
+    arrivalTime: '11:15',
+    duration: '4h 45m',
+    fare: 550,
+    availableSeatsCount: 24,
+    amenities: ['Govt Safety Guarantee', 'AC Pushback Seater', 'CBS Direct Platform', 'Non-Stop Express'],
+    dropPoints: ['Shirwal ST Stop', 'Katraj Bypass', 'Swargate ST Stand Pune', 'Shivajinagar ST Stand'],
+    seaterLayout: makeSeaterLayout(550),
+  },
+  {
+    id: 'ST-SHIVSHAHI-PUN-02',
+    category: 'bus',
+    operator: 'MSRTC Shivshahi',
+    serviceTier: 'AC Pushback Seater',
+    busType: 'MSRTC Shivshahi AC Seater (2+2)',
+    platform: 'Platform No. 2 (CBS ST Stand)',
+    bookedVia: 'Shree Travels Agency (MSRTC Authorized Counter)',
+    rating: 4.6,
+    reviewsCount: 5410,
+    origin: 'CBS Kolhapur ST Stand',
+    destination: 'Pune',
+    departureTime: '09:00',
+    arrivalTime: '14:00',
+    duration: '5h 00m',
+    fare: 435,
+    availableSeatsCount: 28,
+    amenities: ['Budget AC Seater', 'Women 50% Concession Eligible', 'Senior Citizen Discount', 'Direct ST Stand'],
+    dropPoints: ['Karad ST Stand', 'Satara Bypass', 'Katraj', 'Swargate ST Stand Pune'],
+    seaterLayout: makeSeaterLayout(435),
+  },
+  {
+    id: 'ST-HIRKANI-PUN-03',
+    category: 'bus',
+    operator: 'MSRTC Hirkani',
+    serviceTier: 'Semi-Luxury Non-AC',
+    busType: 'MSRTC Hirkani (Asiatic) 2+2 Semi-Luxury Seater',
+    platform: 'Platform No. 1 (CBS ST Stand)',
+    bookedVia: 'Shree Travels Agency (MSRTC Authorized Counter)',
+    rating: 4.5,
+    reviewsCount: 6230,
+    origin: 'CBS Kolhapur ST Stand',
+    destination: 'Pune',
+    departureTime: '13:30',
+    arrivalTime: '18:45',
+    duration: '5h 15m',
+    fare: 360,
+    availableSeatsCount: 31,
+    amenities: ['Most Economical', 'Fixed Govt Tariff', 'Frequent Departures', 'Senior & Ladies Concession'],
+    dropPoints: ['Karad', 'Satara', 'Katraj', 'Swargate ST Stand'],
+    seaterLayout: makeSeaterLayout(360),
+  },
+  {
+    id: 'ST-ASHWAMEDH-MUM-01',
+    category: 'bus',
+    operator: 'MSRTC Ashwamedh',
+    serviceTier: 'Volvo Multi-Axle AC',
+    busType: 'MSRTC Ashwamedh Multi-Axle AC Seater (2+2)',
+    platform: 'Platform No. 3 (CBS ST Stand)',
+    bookedVia: 'Shree Travels Agency (MSRTC Authorized Counter)',
+    rating: 4.8,
+    reviewsCount: 4120,
+    origin: 'CBS Kolhapur ST Stand',
+    destination: 'Mumbai',
+    departureTime: '07:00',
+    arrivalTime: '15:30',
+    duration: '8h 30m',
+    fare: 820,
+    availableSeatsCount: 20,
+    amenities: ['Air Suspension', 'Expressway Route', 'CBS Platform Departure', 'Govt Verified Crew'],
+    dropPoints: ['Panvel ST Stand', 'Vashi', 'Maitri Park Chembur', 'Dadar ST Stand', 'Mumbai Central'],
+    seaterLayout: makeSeaterLayout(820),
+  },
+  {
+    id: 'ST-SHIVSHAHI-MUM-02',
+    category: 'bus',
+    operator: 'MSRTC Shivshahi',
+    serviceTier: 'AC Pushback Seater',
+    busType: 'MSRTC Shivshahi AC Seater (2+2)',
+    platform: 'Platform No. 2 (CBS ST Stand)',
+    bookedVia: 'Shree Travels Agency (MSRTC Authorized Counter)',
+    rating: 4.5,
+    reviewsCount: 3890,
+    origin: 'CBS Kolhapur ST Stand',
+    destination: 'Mumbai',
+    departureTime: '21:00',
+    arrivalTime: '05:45 (+1)',
+    duration: '8h 45m',
+    fare: 690,
+    availableSeatsCount: 26,
+    amenities: ['Overnight ST Express', 'Reading Light', 'Affordable AC Fare', 'Direct Mumbai Central'],
+    dropPoints: ['Panvel', 'Vashi', 'Sion', 'Dadar ST Stand', 'Mumbai Central'],
+    seaterLayout: makeSeaterLayout(690),
+  },
+  {
+    id: 'ST-KTC-GOA-01',
+    category: 'bus',
+    operator: 'Kadamba (KTC) / MSRTC',
+    serviceTier: 'State AC Seater',
+    busType: 'Interstate Volvo AC Seater (Kolhapur – Panaji)',
+    platform: 'Platform No. 5 (CBS ST Stand)',
+    bookedVia: 'Shree Travels Agency (MSRTC Authorized Counter)',
+    rating: 4.7,
+    reviewsCount: 2940,
+    origin: 'CBS Kolhapur ST Stand',
+    destination: 'Goa',
+    departureTime: '08:00',
+    arrivalTime: '13:15',
+    duration: '5h 15m',
+    fare: 480,
+    availableSeatsCount: 22,
+    amenities: ['Direct Panaji KTC Stand', 'Scenic Gaganbawda / Amboli Route', 'Fixed State Fare'],
+    dropPoints: ['Nipani', 'Banda Border', 'Mapusa KTC Stand', 'Panaji KTC Terminus'],
+    seaterLayout: makeSeaterLayout(480),
+  },
+  {
+    id: 'ST-KSRTC-BLR-01',
+    category: 'bus',
+    operator: 'KSRTC Airavat',
+    serviceTier: 'State Volvo Multi-Axle',
+    busType: 'KSRTC Airavat Club Class AC Seater (2+2)',
+    platform: 'Platform No. 6 (CBS ST Stand)',
+    bookedVia: 'Shree Travels Agency (Interstate ST Counter)',
+    rating: 4.8,
+    reviewsCount: 4720,
+    origin: 'CBS Kolhapur ST Stand',
+    destination: 'Bengaluru',
+    departureTime: '20:30',
+    arrivalTime: '06:30 (+1)',
+    duration: '10h 00m',
+    fare: 1080,
+    availableSeatsCount: 18,
+    amenities: ['KSRTC State Guarantee', 'Calf-Support Seats', 'NH4 Non-Stop', 'Direct Majestic Terminal'],
+    dropPoints: ['Belagavi', 'Hubballi Bypass', 'Tumkur', 'Yeshwantpur', 'Kempegowda (Majestic) Bus Station'],
+    seaterLayout: makeSeaterLayout(1080),
+  },
+  {
+    id: 'ST-TSRTC-HYD-01',
+    category: 'bus',
+    operator: 'TSRTC Garuda Plus',
+    serviceTier: 'State AC Multi-Axle',
+    busType: 'TSRTC Garuda Plus AC Semi-Sleeper (2+2)',
+    platform: 'Platform No. 6 (CBS ST Stand)',
+    bookedVia: 'Shree Travels Agency (Interstate ST Counter)',
+    rating: 4.6,
+    reviewsCount: 1980,
+    origin: 'CBS Kolhapur ST Stand',
+    destination: 'Hyderabad',
+    departureTime: '18:00',
+    arrivalTime: '05:30 (+1)',
+    duration: '11h 30m',
+    fare: 1190,
+    availableSeatsCount: 19,
+    amenities: ['Interstate Govt Express', 'Direct MGBS Platform', 'Water Bottle', 'GPS Tracked'],
+    dropPoints: ['Solapur Bypass', 'Zaheerabad', 'Miyapur', 'Ameerpet', 'MGBS Hyderabad'],
+    seaterLayout: makeSeaterLayout(1190),
+  },
+];
+
+export const PRIVATE_TRAVELS_FROM_CBS = [
+  {
+    id: 'TRV-KON-PUN-01',
+    category: 'travels',
+    operator: 'Konduskar Travels',
+    serviceTier: 'Luxury 2+1 AC Sleeper',
+    busType: 'Volvo B11R Multi-Axle I-Shift AC Sleeper (2+1)',
+    bookedVia: 'Shree Travels Agency (Authorized Private Travels Desk)',
+    rating: 4.9,
+    reviewsCount: 6840,
+    origin: 'CBS Kolhapur',
+    destination: 'Pune',
+    departureTime: '22:30',
+    arrivalTime: '03:30 (+1)',
+    duration: '5h 00m',
+    fare: 850,
+    availableSeatsCount: 16,
+    amenities: ['Private Lounge Boarding', 'USB Charging', 'Sanitized Blanket & Pillow', 'Water Bottle', 'Live GPS'],
+    dropPoints: ['Katraj Bypass', 'Swargate (Opp. ST Stand)', 'Chandani Chowk', 'Wakad Flyover', 'Hinjawadi Phase 1'],
+    layout: {
+      lowerDeck: [
+        { no: 'L1', type: 'single-sleeper', price: 850, status: 'available' },
+        { no: 'L2', type: 'double-sleeper-window', price: 850, status: 'available' },
+        { no: 'L3', type: 'double-sleeper-aisle', price: 850, status: 'available' },
+        { no: 'L4', type: 'single-sleeper', price: 850, status: 'available' },
+        { no: 'L5', type: 'double-sleeper-window', price: 850, status: 'ladies' },
+        { no: 'L6', type: 'double-sleeper-aisle', price: 850, status: 'available' },
+        { no: 'L7', type: 'single-sleeper', price: 850, status: 'available' },
+        { no: 'L8', type: 'double-sleeper-window', price: 850, status: 'available' },
+        { no: 'L9', type: 'double-sleeper-aisle', price: 850, status: 'available' }
+      ],
+      upperDeck: [
+        { no: 'U1', type: 'single-sleeper', price: 900, status: 'available' },
+        { no: 'U2', type: 'double-sleeper-window', price: 900, status: 'available' },
+        { no: 'U3', type: 'double-sleeper-aisle', price: 900, status: 'booked' },
+        { no: 'U4', type: 'single-sleeper', price: 900, status: 'available' },
+        { no: 'U5', type: 'double-sleeper-window', price: 900, status: 'available' },
+        { no: 'U6', type: 'double-sleeper-aisle', price: 900, status: 'available' },
+        { no: 'U7', type: 'single-sleeper', price: 900, status: 'available' },
+        { no: 'U8', type: 'double-sleeper-window', price: 900, status: 'ladies' },
+        { no: 'U9', type: 'double-sleeper-aisle', price: 900, status: 'available' }
+      ]
+    }
+  },
+  {
+    id: 'TRV-SAN-PUN-02',
+    category: 'travels',
+    operator: 'Sanjay Travels',
+    serviceTier: 'BharatBenz AC Sleeper',
+    busType: 'BharatBenz Ultra Luxury AC Sleeper (2+1)',
+    bookedVia: 'Shree Travels Agency (Authorized Private Travels Desk)',
+    rating: 4.8,
+    reviewsCount: 4790,
+    origin: 'CBS Kolhapur',
+    destination: 'Pune',
+    departureTime: '21:00',
+    arrivalTime: '02:30 (+1)',
+    duration: '5h 30m',
+    fare: 650,
+    availableSeatsCount: 19,
+    amenities: ['CBS Agency Helpdesk', 'USB Fast Charger', 'Clean Bedding', 'Live GPS Tracking'],
+    dropPoints: ['Katraj Bypass', 'Swargate', 'Wakad Bridge', 'Hinjawadi Shivaji Chowk'],
+    layout: {
+      lowerDeck: [
+        { no: 'L1', type: 'single-sleeper', price: 650, status: 'available' },
+        { no: 'L2', type: 'double-sleeper-window', price: 650, status: 'available' },
+        { no: 'L3', type: 'double-sleeper-aisle', price: 650, status: 'available' },
+        { no: 'L4', type: 'single-sleeper', price: 650, status: 'available' },
+        { no: 'L5', type: 'double-sleeper-window', price: 650, status: 'ladies' },
+        { no: 'L6', type: 'double-sleeper-aisle', price: 650, status: 'available' }
+      ],
+      upperDeck: [
+        { no: 'U1', type: 'single-sleeper', price: 700, status: 'available' },
+        { no: 'U2', type: 'double-sleeper-window', price: 700, status: 'available' },
+        { no: 'U3', type: 'double-sleeper-aisle', price: 700, status: 'available' },
+        { no: 'U4', type: 'single-sleeper', price: 700, status: 'available' },
+        { no: 'U5', type: 'double-sleeper-window', price: 700, status: 'available' },
+        { no: 'U6', type: 'double-sleeper-aisle', price: 700, status: 'available' }
+      ]
+    }
+  },
+  {
+    id: 'TRV-VRL-PUN-04',
+    category: 'travels',
+    operator: 'VRL Travels',
+    serviceTier: 'I-Shift Multi-Axle',
+    busType: 'I-Shift Multi-Axle AC Sleeper (2+1)',
+    bookedVia: 'Shree Travels Agency (Authorized Private Travels Desk)',
+    rating: 4.9,
+    reviewsCount: 9540,
+    origin: 'CBS Kolhapur',
+    destination: 'Pune',
+    departureTime: '23:15',
+    arrivalTime: '04:30 (+1)',
+    duration: '5h 15m',
+    fare: 900,
+    availableSeatsCount: 14,
+    amenities: ['Direct CBS Pickup', 'WiFi', 'Blanket & Pillow', 'Reading Light', 'Live GPS'],
+    dropPoints: ['Katraj', 'Swargate', 'Wakad Bypass', 'Hinjawadi'],
+    layout: {
+      lowerDeck: [
+        { no: 'L1', type: 'single-sleeper', price: 900, status: 'available' },
+        { no: 'L2', type: 'double-sleeper-window', price: 900, status: 'available' },
+        { no: 'L3', type: 'double-sleeper-aisle', price: 900, status: 'available' }
+      ],
+      upperDeck: [
+        { no: 'U1', type: 'single-sleeper', price: 950, status: 'available' },
+        { no: 'U2', type: 'double-sleeper-window', price: 950, status: 'available' },
+        { no: 'U3', type: 'double-sleeper-aisle', price: 950, status: 'available' }
+      ]
+    }
+  },
+  {
+    id: 'TRV-SRS-PUN-05',
+    category: 'travels',
+    operator: 'SRS Travels',
+    serviceTier: 'Scania Diamond Class',
+    busType: 'Scania AC Diamond Multi-Axle Sleeper (2+1)',
+    bookedVia: 'Shree Travels Agency (Authorized Private Travels Desk)',
+    rating: 4.7,
+    reviewsCount: 3410,
+    origin: 'CBS Kolhapur',
+    destination: 'Pune',
+    departureTime: '23:45',
+    arrivalTime: '04:30 (+1)',
+    duration: '4h 45m',
+    fare: 700,
+    availableSeatsCount: 16,
+    amenities: ['CBS Pickup', 'Water Bottle', 'Charging Socket', 'Reading Lamp'],
+    dropPoints: ['Katraj Bypass', 'Swargate', 'Wakad Bridge'],
+    layout: {
+      lowerDeck: [
+        { no: 'L1', type: 'single-sleeper', price: 700, status: 'available' },
+        { no: 'L2', type: 'double-sleeper-window', price: 700, status: 'available' },
+        { no: 'L3', type: 'double-sleeper-aisle', price: 700, status: 'available' }
+      ],
+      upperDeck: [
+        { no: 'U1', type: 'single-sleeper', price: 750, status: 'available' },
+        { no: 'U2', type: 'double-sleeper-window', price: 750, status: 'available' },
+        { no: 'U3', type: 'double-sleeper-aisle', price: 750, status: 'available' }
+      ]
+    }
+  },
+  {
+    id: 'TRV-KON-MUM-01',
+    category: 'travels',
+    operator: 'Konduskar Travels',
+    serviceTier: 'Volvo Multi-Axle Sleeper',
+    busType: 'Volvo B11R Multi-Axle I-Shift AC Sleeper (2+1)',
+    bookedVia: 'Shree Travels Agency (Authorized Private Travels Desk)',
+    rating: 5.0,
+    reviewsCount: 7120,
+    origin: 'CBS Kolhapur',
+    destination: 'Mumbai',
+    departureTime: '21:30',
+    arrivalTime: '05:45 (+1)',
+    duration: '8h 15m',
+    fare: 999,
+    availableSeatsCount: 15,
+    amenities: ['CBS Waiting Lounge', 'Mineral Water', 'Ergonomic Mattress', 'Reading Lights', 'Air Suspension'],
+    dropPoints: ['Vashi Old Toll Naka', 'Mankhurd', 'Chembur Diamond Garden', 'Sion Circle', 'Dadar TT Circle', 'Bandra', 'Borivali National Park'],
+    layout: {
+      lowerDeck: [
+        { no: 'L1', type: 'single-sleeper', price: 999, status: 'available' },
+        { no: 'L2', type: 'double-sleeper-window', price: 999, status: 'available' },
+        { no: 'L3', type: 'double-sleeper-aisle', price: 999, status: 'available' },
+        { no: 'L4', type: 'single-sleeper', price: 999, status: 'available' },
+        { no: 'L5', type: 'double-sleeper-window', price: 999, status: 'ladies' },
+        { no: 'L6', type: 'double-sleeper-aisle', price: 999, status: 'available' }
+      ],
+      upperDeck: [
+        { no: 'U1', type: 'single-sleeper', price: 1099, status: 'available' },
+        { no: 'U2', type: 'double-sleeper-window', price: 1099, status: 'available' },
+        { no: 'U3', type: 'double-sleeper-aisle', price: 1099, status: 'booked' },
+        { no: 'U4', type: 'single-sleeper', price: 1099, status: 'available' },
+        { no: 'U5', type: 'double-sleeper-window', price: 1099, status: 'available' },
+        { no: 'U6', type: 'double-sleeper-aisle', price: 1099, status: 'available' }
+      ]
+    }
+  },
+  {
+    id: 'TRV-PAU-MUM-02',
+    category: 'travels',
+    operator: 'Paulo Travels',
+    serviceTier: 'Mercedes High-Deck',
+    busType: 'Mercedes-Benz High-Deck AC Sleeper (2+1)',
+    bookedVia: 'Shree Travels Agency (Authorized Private Travels Desk)',
+    rating: 4.8,
+    reviewsCount: 4210,
+    origin: 'CBS Kolhapur',
+    destination: 'Mumbai',
+    departureTime: '22:00',
+    arrivalTime: '06:15 (+1)',
+    duration: '8h 15m',
+    fare: 950,
+    availableSeatsCount: 16,
+    amenities: ['CBS Boarding Support', 'Clean Linen', 'Water Bottle', 'USB Ports'],
+    dropPoints: ['Nerul', 'Vashi', 'Chembur', 'Sion', 'Dadar', 'Borivali'],
+    layout: {
+      lowerDeck: [
+        { no: 'L1', type: 'single-sleeper', price: 950, status: 'available' },
+        { no: 'L2', type: 'double-sleeper-window', price: 950, status: 'available' },
+        { no: 'L3', type: 'double-sleeper-aisle', price: 950, status: 'available' }
+      ],
+      upperDeck: [
+        { no: 'U1', type: 'single-sleeper', price: 1050, status: 'available' },
+        { no: 'U2', type: 'double-sleeper-window', price: 1050, status: 'available' },
+        { no: 'U3', type: 'double-sleeper-aisle', price: 1050, status: 'available' }
+      ]
+    }
+  },
+  {
+    id: 'TRV-PAU-GOA-01',
+    category: 'travels',
+    operator: 'Paulo Travels',
+    serviceTier: 'Scania Luxury Sleeper',
+    busType: 'Scania Multi-Axle Premium AC Sleeper (2+1)',
+    bookedVia: 'Shree Travels Agency (Authorized Private Travels Desk)',
+    rating: 4.9,
+    reviewsCount: 3820,
+    origin: 'CBS Kolhapur',
+    destination: 'Goa',
+    departureTime: '01:45',
+    arrivalTime: '06:45',
+    duration: '5h 00m',
+    fare: 750,
+    availableSeatsCount: 14,
+    amenities: ['Direct Goa Express', 'Charging Sockets', 'Clean Linen', 'Water Bottle'],
+    dropPoints: ['Banda Checkpost', 'Mapusa New Bus Stand', 'Panaji KTC Bus Terminus', 'Madgaon Railway Station Road'],
+    layout: {
+      lowerDeck: [
+        { no: 'L1', type: 'single-sleeper', price: 750, status: 'available' },
+        { no: 'L2', type: 'double-sleeper-window', price: 750, status: 'available' },
+        { no: 'L3', type: 'double-sleeper-aisle', price: 750, status: 'available' }
+      ],
+      upperDeck: [
+        { no: 'U1', type: 'single-sleeper', price: 800, status: 'available' },
+        { no: 'U2', type: 'double-sleeper-window', price: 800, status: 'available' },
+        { no: 'U3', type: 'double-sleeper-aisle', price: 800, status: 'available' }
+      ]
+    }
+  },
+  {
+    id: 'TRV-VRL-BLR-01',
+    category: 'travels',
+    operator: 'VRL Travels',
+    serviceTier: 'I-Shift Sleeper',
+    busType: 'Multi-Axle I-Shift AC Sleeper (2+1)',
+    bookedVia: 'Shree Travels Agency (Authorized Private Travels Desk)',
+    rating: 4.9,
+    reviewsCount: 5410,
+    origin: 'CBS Kolhapur',
+    destination: 'Bengaluru',
+    departureTime: '20:45',
+    arrivalTime: '06:45 (+1)',
+    duration: '10h 00m',
+    fare: 1350,
+    availableSeatsCount: 12,
+    amenities: ['Pillow & Blanket', 'USB-C Charging', 'Live Bus Tracker', 'Direct NH4 Express'],
+    dropPoints: ['Tumkur Toll Gate', 'Yeshwantpur', 'Anand Rao Circle', 'Majestic Metro Station', 'Electronic City Toll'],
+    layout: {
+      lowerDeck: [
+        { no: 'L1', type: 'single-sleeper', price: 1350, status: 'available' },
+        { no: 'L2', type: 'double-sleeper-window', price: 1350, status: 'available' },
+        { no: 'L3', type: 'double-sleeper-aisle', price: 1350, status: 'booked' }
+      ],
+      upperDeck: [
+        { no: 'U1', type: 'single-sleeper', price: 1450, status: 'available' },
+        { no: 'U2', type: 'double-sleeper-window', price: 1450, status: 'available' },
+        { no: 'U3', type: 'double-sleeper-aisle', price: 1450, status: 'available' }
+      ]
+    }
+  },
+  {
+    id: 'TRV-KON-HYD-01',
+    category: 'travels',
+    operator: 'Konduskar Travels',
+    serviceTier: 'Volvo Multi-Axle',
+    busType: 'Volvo B11R Multi-Axle Luxury AC Sleeper (2+1)',
+    bookedVia: 'Shree Travels Agency (Authorized Private Travels Desk)',
+    rating: 4.8,
+    reviewsCount: 2980,
+    origin: 'CBS Kolhapur',
+    destination: 'Hyderabad',
+    departureTime: '18:30',
+    arrivalTime: '05:45 (+1)',
+    duration: '11h 15m',
+    fare: 1490,
+    availableSeatsCount: 11,
+    amenities: ['Blanket & Pillow', 'WiFi Access', 'GPS Tracker', 'Bottled Water'],
+    dropPoints: ['Zaheerabad Bypass', 'Patancheru', 'Miyapur Cross Roads', 'Kukatpally', 'Ameerpet', 'MGBS Hyderabad'],
+    layout: {
+      lowerDeck: [
+        { no: 'L1', type: 'single-sleeper', price: 1490, status: 'available' },
+        { no: 'L2', type: 'double-sleeper-window', price: 1490, status: 'available' },
+        { no: 'L3', type: 'double-sleeper-aisle', price: 1490, status: 'available' }
+      ],
+      upperDeck: [
+        { no: 'U1', type: 'single-sleeper', price: 1590, status: 'available' },
+        { no: 'U2', type: 'double-sleeper-window', price: 1590, status: 'available' },
+        { no: 'U3', type: 'double-sleeper-aisle', price: 1590, status: 'available' }
+      ]
+    }
+  }
+];
+
+export const FALLBACK_BOARDING_POINTS = TRAVELS_BOARDING_POINTS;
+export const FALLBACK_BUSES = PRIVATE_TRAVELS_FROM_CBS;
