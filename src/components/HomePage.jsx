@@ -1,25 +1,7 @@
 import React from 'react';
-import {
-  Bus, BedDouble, Plane, Palmtree, FileText, Banknote,
-  Building2, Train, ShieldCheck, Car, ArrowRight, PhoneCall, MapPin
-} from 'lucide-react';
-import EaseMyTripOffers from './EaseMyTripOffers';
-import EaseMyTripShowcase from './EaseMyTripShowcase';
+import { Bus, BedDouble, PhoneCall, MapPin, Mail, UserCheck, ShieldCheck } from 'lucide-react';
 
-export default function HomePage({ onNavigate, onQuickRoute }) {
-  const services = [
-    { id: 'buses', title: 'ST / MSRTC Bus', desc: 'Shivneri, Shivshahi & Hirkani 2+2 seaters from CBS', icon: Bus, accent: 'bg-rose-50 text-rose-600' },
-    { id: 'travels', title: 'Private Travels', desc: 'Konduskar, VRL, Sanjay & Paulo 2+1 AC Sleepers', icon: BedDouble, accent: 'bg-blue-50 text-[#0066cc]' },
-    { id: 'flights', title: 'Flight Tickets', desc: 'Domestic & international airfares with zero hidden fees', icon: Plane, accent: 'bg-sky-50 text-sky-600' },
-    { id: 'holidays', title: 'Special Tours', desc: 'Domestic & international curated holiday packages', icon: Palmtree, accent: 'bg-emerald-50 text-emerald-600' },
-    { id: 'visa', title: 'Visa & Passport', desc: 'Tourist, business & student visa + passport assistance', icon: FileText, accent: 'bg-indigo-50 text-indigo-600' },
-    { id: 'forex', title: 'Foreign Exchange', desc: 'Best USD, EUR, GBP, AED rates & Forex cards', icon: Banknote, accent: 'bg-amber-50 text-amber-600' },
-    { id: 'hotels', title: 'Hotel Booking', desc: 'Verified resorts & city stays with free cancellation', icon: Building2, accent: 'bg-purple-50 text-purple-600' },
-    { id: 'trains', title: 'Train Tickets', desc: 'Mahalaxmi, Koyna & Haripriya Express from KOP', icon: Train, accent: 'bg-teal-50 text-teal-600' },
-    { id: 'citytours', title: 'Car Rent & Tours', desc: 'Kolhapur darshan, airport transfers & outstation cabs', icon: Car, accent: 'bg-orange-50 text-orange-600' },
-    { id: 'insurance', title: 'Travel Insurance', desc: 'Cashless medical & trip protection starting ₹49', icon: ShieldCheck, accent: 'bg-emerald-50 text-emerald-700' },
-  ];
-
+export default function HomePage({ onNavigate }) {
   return (
     <div>
       {/* Clean Dedicated Home Hero */}
@@ -31,7 +13,7 @@ export default function HomePage({ onNavigate, onQuickRoute }) {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/80 to-slate-900/60" />
 
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 sm:py-16 relative z-10">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-14 sm:py-20 relative z-10">
           <div className="max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-blue-200">
               <MapPin className="w-3.5 h-3.5" />
@@ -83,58 +65,59 @@ export default function HomePage({ onNavigate, onQuickRoute }) {
         </div>
       </section>
 
-      {/* Main Home Content */}
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10">
-        {/* Clean Services Grid */}
-        <section>
-          <div className="mb-5">
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-              What Would You Like to Book Today?
+      {/* Clean About Our Company Section Only */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-7 space-y-4">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0066cc]">
+              <ShieldCheck className="w-4 h-4" />
+              About Shree Travels
+            </span>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Trusted Travel &amp; Tour Agency in Kolhapur
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Choose a service below to view live schedules, fares, and instant online booking.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              <strong className="text-slate-900">Shree Travels</strong> is a full-service authorized travel agency based in Rajarampuri, Kolhapur. Led by <strong className="text-slate-900">Rajkumar Teli (M. A), Manager &amp; Director</strong>, we assist families, corporate travelers, and students with seamless end-to-end travel planning.
+            </p>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              We offer authorized bookings for <strong>Flights, Domestic &amp; International Special Tours, Foreign Exchange (Forex), Visa &amp; Passport, Travel &amp; Health Insurance, Train Tickets, Hotels, Car Rentals, ST &amp; Private Bus Travels, Study Abroad, and Certificate Attestation</strong>.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-            {services.map((svc) => {
-              const Icon = svc.icon;
-              return (
-                <button
-                  key={svc.id}
-                  type="button"
-                  onClick={() => onNavigate(svc.id)}
-                  className="bg-white p-4 rounded-xl border border-slate-200 hover:border-[#0066cc] hover:shadow-md shadow-2xs transition text-left flex flex-col justify-between gap-3 group cursor-pointer"
-                >
-                  <div>
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${svc.accent}`}>
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#0066cc] transition">
-                      {svc.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      {svc.desc}
-                    </p>
-                  </div>
-                  <span className="text-xs font-semibold text-[#0066cc] flex items-center gap-1">
-                    Open <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </button>
-              );
-            })}
+          <div className="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200/80 p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm text-slate-600">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-200">
+              <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#0066cc] flex items-center justify-center shrink-0">
+                <UserCheck className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="font-bold text-slate-900">Rajkumar Teli (M. A)</div>
+                <div className="text-xs text-[#0066cc] font-semibold">Manager, Director — Shree Travels</div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <MapPin className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
+              <span>
+                2019, Yashwant Park, Nr. Dattaji Park, 8th Lane,<br />
+                Rajarampuri, Kolhapur – Pin 416008
+              </span>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <PhoneCall className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
+              <span>
+                Mobile: <strong className="text-slate-800">09422425629, 9765720890</strong><br />
+                Tel: <strong className="text-slate-800">0231-2533099, 0231-2523499</strong>
+              </span>
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <Mail className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
+              <span>rajutravels09@gmail.com | rajutravelsklh39@gmail.com</span>
+            </div>
           </div>
-        </section>
-
-        {/* Exclusive Offers */}
-        <EaseMyTripOffers activeTab="buses" />
-
-        {/* Popular Routes, Destinations & Why Shree Travels */}
-        <EaseMyTripShowcase
-          onQuickRoute={onQuickRoute}
-          onOpenTab={onNavigate}
-        />
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

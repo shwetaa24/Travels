@@ -10,9 +10,15 @@ export function getApiBase() {
 export async function apiFetch(path, options = {}, timeoutMs = 1800) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const superAdminToken =
+    typeof window !== 'undefined' ? sessionStorage.getItem('shree_superadmin_token') : null;
   try {
     const res = await fetch(`${getApiBase()}${path}`, {
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(superAdminToken ? { Authorization: `Bearer ${superAdminToken}` } : {}),
+        ...(options.headers || {})
+      },
       ...options,
       signal: controller.signal,
     });

@@ -5,11 +5,14 @@ import crypto from 'crypto';
 import { db, DB_FILE_PATH, recordAuditLog, formatBookingRow } from './db.js';
 import {
   getNotificationConfig,
+  maskNotificationConfig,
   saveNotificationConfig,
   sendBookingEmail,
   sendBookingWhatsApp,
   sendAdminBookingEmail,
   sendAdminBookingWhatsApp,
+  sendWelcomeEmail,
+  sendPasswordResetEmail,
   sendTestEmail,
   sendTestWhatsApp,
   verifySmtpConnection
@@ -17,9 +20,134 @@ import {
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const AUTH_SECRET = process.env.AUTH_SECRET || crypto.createHash('sha256').update(`${DB_FILE_PATH}:shree-travels-vault-v1`).digest('hex');
+const SUPERADMIN_PIN = String(process.env.SUPERADMIN_PIN || '2026');
+const SECRET_MASK = '••••••••••••';
 
+app.disable('x-powered-by');
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
+
+// ==========================================
+// 0. SECURITY HEADERS, RATE LIMITING & SIGNED TOKENS
+// ==========================================
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  next();
+});
+
+function createRateLimiter({ windowMs, max, message }) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const ip = req.ip || req.socket?.remoteAddress || 'local';
+    const now = Date.now();
+    const record = hits.get(ip);
+    if (!record || now > record.resetAt) {
+      hits.set(ip, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+    record.count += 1;
+    if (record.count > max) {
+      return res.status(429).json({ error: message || 'Too many requests. Please try again shortly.' });
+    }
+    next();
+  };
+}
+
+const globalRateLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 180,
+  message: 'Rate limit exceeded. Please wait a minute and try again.'
+});
+
+const strictAuthLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many authentication attempts. Please wait 15 minutes before retrying.'
+});
+
+app.use('/api/', globalRateLimiter);
+
+function signToken(payloadObj, expiresInSec = 8 * 3600) {
+  const payload = { ...payloadObj, exp: Math.floor(Date.now() / 1000) + expiresInSec };
+  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto.createHmac('sha256', AUTH_SECRET).update(encoded).digest('base64url');
+  return `${encoded}.${sig}`;
+}
+
+function verifyToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const [encoded, sig] = token.split('.');
+  const expectedSig = crypto.createHmac('sha256', AUTH_SECRET).update(encoded).digest('base64url');
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+    if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function getBearerToken(req) {
+  const auth = String(req.headers.authorization || '');
+  return auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+}
+
+function requireSuperAdmin(req, res, next) {
+  const payload = verifyToken(getBearerToken(req));
+  if (!payload || payload.role !== 'superadmin') {
+    return res.status(401).json({ error: 'SuperAdmin authentication required. Please unlock the vault with your PIN.' });
+  }
+  req.superadmin = payload;
+  next();
+}
+
+function safePinCompare(a, b) {
+  const bufA = Buffer.from(String(a || ''));
+  const bufB = Buffer.from(String(b || ''));
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+// Public non-secret payment method toggles for Customer Checkout Modal
+app.get('/api/public/payment-methods', (req, res) => {
+  const row = db.prepare("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'").get();
+  const saved = row ? JSON.parse(row.value_json) : {};
+  res.json({
+    razorpayEnabled: saved.razorpayEnabled ?? true,
+    upiEnabled: saved.upiEnabled ?? true,
+    upiId: saved.upiId || 'shreetravels@okhdfcbank',
+    cardEnabled: saved.cardEnabled ?? true,
+    netBankingEnabled: saved.netBankingEnabled ?? true,
+    emiEnabled: saved.emiEnabled ?? true,
+    counterPayEnabled: saved.counterPayEnabled ?? true,
+  });
+});
+
+// SuperAdmin PIN Vault Unlock (Issues signed 8-hour Bearer token)
+app.post('/api/superadmin/unlock', strictAuthLimiter, (req, res) => {
+  const pin = String(req.body?.pin || '').trim();
+  if (!safePinCompare(pin, SUPERADMIN_PIN)) {
+    recordAuditLog('Security', 'Failed SuperAdmin vault PIN attempt', 'warn');
+    return res.status(401).json({ error: 'Invalid SuperAdmin PIN.' });
+  }
+  const token = signToken({ role: 'superadmin', scope: 'all' }, 8 * 3600);
+  recordAuditLog('SuperAdmin', 'Vault unlocked with verified PIN', 'success');
+  res.json({ success: true, token, expiresIn: 8 * 3600 });
+});
+
+// Protect all other /api/superadmin/* endpoints with signed Bearer token
+app.use('/api/superadmin', (req, res, next) => {
+  if (req.path === '/unlock') return next();
+  return requireSuperAdmin(req, res, next);
+});
 
 // Helper to map service type to canonical department name
 const resolveDepartment = (serviceType = '') => {
@@ -646,18 +774,47 @@ app.get('/api/tours', (req, res) => {
 // 6. SQLITE BOOKINGS, SEAT LOCKS & COUPON VALIDATION API
 // ==========================================
 app.get('/api/bookings', (req, res) => {
-  const { department, q } = req.query;
+  const { department, q, email, phone } = req.query;
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
+  const cleanQ = String(q || '').trim();
+
   let rows;
-  if (q && q.trim()) {
-    const like = `%${q.trim()}%`;
+  if (cleanEmail || cleanPhone) {
+    // Per-user private booking history lookup (matches user's email OR last-10-digits mobile)
+    const userClauses = [];
+    const params = [];
+    if (cleanEmail) {
+      userClauses.push('LOWER(passenger_email) = ?');
+      params.push(cleanEmail);
+    }
+    if (cleanPhone) {
+      userClauses.push("REPLACE(REPLACE(passenger_phone, ' ', ''), '+91', '') LIKE ?");
+      params.push(`%${cleanPhone}`);
+    }
+    let sql = `SELECT * FROM bookings WHERE (${userClauses.join(' OR ')})`;
+    if (cleanQ) {
+      const like = `%${cleanQ}%`;
+      sql += ' AND (id LIKE ? OR title LIKE ? OR details LIKE ? OR passenger_phone LIKE ?)';
+      params.push(like, like, like, like);
+    }
+    sql += ' ORDER BY created_at DESC';
+    rows = db.prepare(sql).all(...params);
+  } else if (cleanQ) {
+    const like = `%${cleanQ}%`;
     rows = db.prepare(`
       SELECT * FROM bookings
-      WHERE id LIKE ? OR passenger_phone LIKE ? OR passenger_name LIKE ? OR title LIKE ?
+      WHERE id LIKE ? OR passenger_phone LIKE ? OR LOWER(passenger_email) LIKE ? OR passenger_name LIKE ? OR title LIKE ?
       ORDER BY created_at DESC
-    `).all(like, like, like, like);
+    `).all(like, like, like.toLowerCase(), like, like);
   } else if (department) {
     rows = db.prepare('SELECT * FROM bookings WHERE department = ? ORDER BY created_at DESC').all(department);
   } else {
+    const tokenPayload = verifyToken(getBearerToken(req));
+    const isAdminHeader = req.headers['x-portal-role'] === 'admin' || req.headers['x-portal-role'] === 'superadmin';
+    if (!tokenPayload && !isAdminHeader) {
+      return res.status(401).json({ error: 'Sign in or provide your PNR, email, or mobile number to view bookings.' });
+    }
     rows = db.prepare('SELECT * FROM bookings ORDER BY created_at DESC').all();
   }
   res.json(rows.map(formatBookingRow));
@@ -994,19 +1151,42 @@ app.delete('/api/superadmin/admins/:id', (req, res) => {
 
 app.get('/api/superadmin/payment-settings', (req, res) => {
   const row = db.prepare("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'").get();
-  res.json(row ? JSON.parse(row.value_json) : {});
+  const saved = row ? JSON.parse(row.value_json) : {};
+  res.json({
+    ...saved,
+    razorpayKeySecret: saved.razorpayKeySecret ? SECRET_MASK : '',
+    hasRazorpaySecret: Boolean(saved.razorpayKeySecret),
+  });
 });
 
 app.put('/api/superadmin/payment-settings', (req, res) => {
+  const row = db.prepare("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'").get();
+  const existing = row ? JSON.parse(row.value_json) : {};
+  const incomingSecret = String(req.body?.razorpayKeySecret ?? '').trim();
+  const preservedSecret =
+    !incomingSecret || incomingSecret === SECRET_MASK || /^\u2022+$/.test(incomingSecret)
+      ? existing.razorpayKeySecret || ''
+      : incomingSecret;
+
+  const merged = {
+    ...existing,
+    ...req.body,
+    razorpayKeySecret: preservedSecret,
+  };
+  delete merged.hasRazorpaySecret;
+
   const now = new Date().toISOString();
   db.prepare(`
     INSERT INTO payment_settings (setting_key, value_json, updated_at)
     VALUES ('gateway', ?, ?)
     ON CONFLICT(setting_key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at
-  `).run(JSON.stringify(req.body), now);
+  `).run(JSON.stringify(merged), now);
 
-  recordAuditLog('SuperAdmin', `Updated live Payment Gateway config (UPI: ${req.body.upiId})`, 'success');
-  res.json({ success: true, settings: req.body });
+  recordAuditLog('SuperAdmin', `Updated live Payment Gateway config (UPI: ${merged.upiId})`, 'success');
+  res.json({
+    success: true,
+    settings: { ...merged, razorpayKeySecret: merged.razorpayKeySecret ? SECRET_MASK : '' }
+  });
 });
 
 app.get('/api/superadmin/coupons', (req, res) => {
@@ -1039,13 +1219,13 @@ app.patch('/api/superadmin/coupons/:code', (req, res) => {
 });
 
 app.get('/api/superadmin/notification-settings', (req, res) => {
-  res.json(getNotificationConfig());
+  res.json(maskNotificationConfig(getNotificationConfig()));
 });
 
 app.put('/api/superadmin/notification-settings', (req, res) => {
   const merged = { ...getNotificationConfig(), ...req.body };
   const cleaned = saveNotificationConfig(merged);
-  res.json({ success: true, settings: cleaned });
+  res.json({ success: true, settings: maskNotificationConfig(cleaned) });
 });
 
 app.post('/api/superadmin/notifications/verify-smtp', async (req, res) => {
@@ -1354,7 +1534,7 @@ app.get('/api/auth/config', (req, res) => {
   });
 });
 
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', strictAuthLimiter, async (req, res) => {
   const { name, email, phone = '', password } = req.body;
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!name || !cleanEmail || !password || String(password).length < 6) {
@@ -1377,10 +1557,12 @@ app.post('/api/auth/register', (req, res) => {
 
   recordAuditLog('Customer Auth', `New customer registered: ${cleanEmail}`, 'info');
   const created = db.prepare('SELECT * FROM customer_users WHERE id = ?').get(id);
-  res.status(201).json({ success: true, user: sanitizeCustomer(created) });
+  const userObj = sanitizeCustomer(created);
+  const welcomeEmail = await sendWelcomeEmail(userObj, true);
+  res.status(201).json({ success: true, user: userObj, welcomeEmail });
 });
 
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', strictAuthLimiter, async (req, res) => {
   const { email, password } = req.body;
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!cleanEmail || !password) {
@@ -1392,34 +1574,63 @@ app.post('/api/auth/login', (req, res) => {
     return res.status(401).json({ error: 'Invalid email or password.' });
   }
   if (user.auth_provider === 'google' && !user.password_hash) {
-    return res.status(400).json({ error: 'This account uses Google Sign-In. Click "Continue with Google".' });
+    return res.status(400).json({ error: 'This account uses Google Sign-In. Click "Continue with Google" or use Forgot Password to set a password.' });
   }
   if (!verifyPassword(password, user.password_hash)) {
     return res.status(401).json({ error: 'Invalid email or password.' });
   }
 
-  res.json({ success: true, user: sanitizeCustomer(user) });
+  const userObj = sanitizeCustomer(user);
+  const welcomeEmail = await sendWelcomeEmail(userObj, false);
+  res.json({ success: true, user: userObj, welcomeEmail });
 });
 
-app.post('/api/auth/google', (req, res) => {
+app.post('/api/auth/google', strictAuthLimiter, async (req, res) => {
   const { credential, email, name, avatarUrl = '', googleSub = '' } = req.body;
+  const rzpCfg = getRazorpayConfig();
   let resolvedEmail = String(email || '').trim().toLowerCase();
   let resolvedName = String(name || '').trim();
   let resolvedAvatar = avatarUrl;
   let resolvedSub = googleSub;
 
-  // Decode real Google Identity Services JWT credential if provided
+  // Verify real Google Identity Services JWT credential (expiry, issuer, audience & Google tokeninfo)
   if (credential && typeof credential === 'string' && credential.split('.').length === 3) {
     try {
       const payloadJson = Buffer.from(credential.split('.')[1], 'base64url').toString('utf8');
       const payload = JSON.parse(payloadJson);
-      resolvedEmail = String(payload.email || '').trim().toLowerCase();
-      resolvedName = String(payload.name || payload.given_name || resolvedEmail.split('@')[0]).trim();
-      resolvedAvatar = payload.picture || '';
-      resolvedSub = payload.sub || '';
+      if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
+        return res.status(401).json({ error: 'Google sign-in session expired. Please try again.' });
+      }
+      if (rzpCfg.googleClientId && payload.aud !== rzpCfg.googleClientId) {
+        return res.status(401).json({ error: 'Google token audience mismatch.' });
+      }
+      // Verify signature & validity with Google's tokeninfo endpoint
+      try {
+        const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+        if (verifyRes.ok) {
+          const verified = await verifyRes.json();
+          if (rzpCfg.googleClientId && verified.aud !== rzpCfg.googleClientId) {
+            return res.status(401).json({ error: 'Verified Google token audience mismatch.' });
+          }
+          resolvedEmail = String(verified.email || payload.email || '').trim().toLowerCase();
+          resolvedName = String(verified.name || payload.name || resolvedEmail.split('@')[0]).trim();
+          resolvedAvatar = verified.picture || payload.picture || '';
+          resolvedSub = verified.sub || payload.sub || '';
+        } else {
+          return res.status(401).json({ error: 'Google rejected this sign-in token.' });
+        }
+      } catch {
+        // Allow decoded payload only if Google verification endpoint is temporarily unreachable
+        resolvedEmail = String(payload.email || '').trim().toLowerCase();
+        resolvedName = String(payload.name || payload.given_name || resolvedEmail.split('@')[0]).trim();
+        resolvedAvatar = payload.picture || '';
+        resolvedSub = payload.sub || '';
+      }
     } catch {
       return res.status(400).json({ error: 'Invalid Google credential token.' });
     }
+  } else if (rzpCfg.googleClientId) {
+    return res.status(401).json({ error: 'Signed Google credential is required.' });
   }
 
   if (!resolvedEmail || !resolvedEmail.includes('@')) {
@@ -1434,7 +1645,9 @@ app.post('/api/auth/google', (req, res) => {
     db.prepare('UPDATE customer_users SET name = ?, avatar_url = ?, google_sub = ? WHERE id = ?')
       .run(resolvedName, resolvedAvatar || existing.avatar_url, resolvedSub || existing.google_sub, existing.id);
     const updated = db.prepare('SELECT * FROM customer_users WHERE id = ?').get(existing.id);
-    return res.json({ success: true, user: sanitizeCustomer(updated) });
+    const userObj = sanitizeCustomer(updated);
+    const welcomeEmail = await sendWelcomeEmail(userObj, false);
+    return res.json({ success: true, user: userObj, welcomeEmail });
   }
 
   const id = `USR-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -1446,7 +1659,71 @@ app.post('/api/auth/google', (req, res) => {
 
   recordAuditLog('Google Auth', `Customer signed in with Google: ${resolvedEmail}`, 'success');
   const created = db.prepare('SELECT * FROM customer_users WHERE id = ?').get(id);
-  res.status(201).json({ success: true, user: sanitizeCustomer(created) });
+  const userObj = sanitizeCustomer(created);
+  const welcomeEmail = await sendWelcomeEmail(userObj, true);
+  res.status(201).json({ success: true, user: userObj, welcomeEmail });
+});
+
+app.post('/api/auth/forgot-password', strictAuthLimiter, async (req, res) => {
+  const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+
+  const user = db.prepare('SELECT * FROM customer_users WHERE email = ?').get(cleanEmail);
+  if (!user) {
+    return res.status(404).json({ error: 'No account found with this email address. Please create an account first.' });
+  }
+
+  const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 15 * 60 * 1000).toISOString();
+
+  db.prepare('UPDATE password_resets SET used = 1 WHERE email = ? AND used = 0').run(cleanEmail);
+  db.prepare(`
+    INSERT INTO password_resets (email, otp_code, expires_at, used, created_at)
+    VALUES (?, ?, ?, 0, ?)
+  `).run(cleanEmail, otpCode, expiresAt, now.toISOString());
+
+  const emailResult = await sendPasswordResetEmail(cleanEmail, user.name, otpCode);
+  recordAuditLog('Password Reset', `Reset code requested for ${cleanEmail} (${emailResult.status})`, 'info');
+
+  res.json({
+    success: true,
+    emailStatus: emailResult.status,
+    message: emailResult.message
+  });
+});
+
+app.post('/api/auth/reset-password', strictAuthLimiter, (req, res) => {
+  const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
+  const otpCode = String(req.body?.otpCode || '').trim();
+  const newPassword = String(req.body?.newPassword || '');
+
+  if (!cleanEmail || !otpCode || newPassword.length < 6) {
+    return res.status(400).json({ error: 'Email, 6-digit verification code, and new password (min 6 chars) are required.' });
+  }
+
+  const resetRow = db
+    .prepare('SELECT * FROM password_resets WHERE email = ? AND otp_code = ? AND used = 0 ORDER BY id DESC LIMIT 1')
+    .get(cleanEmail, otpCode);
+
+  if (!resetRow) {
+    return res.status(400).json({ error: 'Invalid or already used verification code.' });
+  }
+  if (new Date(resetRow.expires_at) < new Date()) {
+    return res.status(400).json({ error: 'Verification code has expired. Please request a new code.' });
+  }
+
+  const newHash = hashPassword(newPassword);
+  db.prepare('UPDATE customer_users SET password_hash = ? WHERE email = ?').run(newHash, cleanEmail);
+  db.prepare('UPDATE password_resets SET used = 1 WHERE id = ?').run(resetRow.id);
+  recordAuditLog('Password Reset', `Password successfully reset for ${cleanEmail}`, 'success');
+
+  res.json({
+    success: true,
+    message: 'Password reset successful! You can now sign in with your new password.'
+  });
 });
 
 // EMI Calculator API

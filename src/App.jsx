@@ -2,8 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Bus, BedDouble, Plane, ShieldCheck, PhoneCall } from 'lucide-react';
 import EaseMyTripHeader from './components/EaseMyTripHeader';
 import EaseMyTripHeroWidget from './components/EaseMyTripHeroWidget';
-import EaseMyTripOffers from './components/EaseMyTripOffers';
-import EaseMyTripShowcase from './components/EaseMyTripShowcase';
 import EvaChatWidget from './components/EvaChatWidget';
 import KolhapurBusSearch from './components/KolhapurBusSearch';
 import FlightSearch from './components/FlightSearch';
@@ -318,16 +316,6 @@ export default function App() {
         {activeTab === 'home' && (
           <AboutCompany onNavigate={(tab) => handleTabChange(tab)} />
         )}
-
-        {activeTab !== 'contact' && activeTab !== 'home' && (
-          <>
-            {showOffers && <EaseMyTripOffers activeTab={activeTab} />}
-            <EaseMyTripShowcase
-              onQuickRoute={handleQuickRoute}
-              onOpenTab={handleTabChange}
-            />
-          </>
-        )}
           </main>
         </>
       )}
@@ -378,6 +366,15 @@ export default function App() {
 
       <MyBookingsModal
         isOpen={isMyBookingsOpen}
+        currentUser={currentUser}
+        onOpenAuth={() => {
+          setIsMyBookingsOpen(false);
+          setIsAuthOpen(true);
+        }}
+        onBookAgain={(item) => {
+          setIsMyBookingsOpen(false);
+          setCurrentBookingItem(item);
+        }}
         onClose={() => setIsMyBookingsOpen(false)}
         onBookingChanged={() => setBookingRefreshKey(k => k + 1)}
       />

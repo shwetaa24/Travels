@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Mail, Lock, User, Phone, Eye, EyeOff, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { X, Mail, Lock, User, Phone, Eye, EyeOff, CheckCircle2, AlertCircle, Loader2, KeyRound, ArrowLeft } from 'lucide-react';
 import { getApiBase } from '../utils/api';
 
 export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -11,6 +11,12 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+
+  // Forgot Password State
+  const [resetStep, setResetStep] = useState('request'); // 'request' | 'verify'
+  const [otpCode, setOtpCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
 
   // Google Auth State
   const [googleClientId, setGoogleClientId] = useState('');
@@ -22,7 +28,11 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
   useEffect(() => {
     if (!isOpen) return;
     setError('');
+    setSuccessMsg('');
     setShowGoogleQuickForm(false);
+    setResetStep('request');
+    setOtpCode('');
+    setNewPassword('');
 
     fetch(`${getApiBase()}/api/auth/config`)
       .then((r) => (r.ok ? r.json() : {}))
@@ -36,41 +46,100 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
 
   // Render official Google Identity Services button when a real Google Client ID is configured
   useEffect(() => {
-    if (!isOpen || !googleClientId || !window.google?.accounts?.id || !googleBtnRef.current) return;
-    try {
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: async (response) => {
-          if (!response.credential) return;
-          setLoading(true);
-          setError('');
-          try {
-            const res = await fetch(`${getApiBase()}/api/auth/google`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ credential: response.credential })
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Google Sign-In failed');
-            persistAndClose(data.user);
-          } catch (err) {
-            setError(err.message);
-          } finally {
-            setLoading(false);
+    if (!isOpen || !googleClientId) return;
+
+    const initGoogleButton = () => {
+      if (!window.google?.accounts?.id || !googleBtnRef.current) return false;
+      try {
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: async (response) => {
+            if (!response.credential) return;
+            setLoading(true);
+            setError('');
+            try {
+              const res = await fetch(`${getApiBase()}/api/auth/google`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ credential: response.credential })
+              });
+              const data = await res.json();
+              if (!res.ok) throw new Error(data.error || 'Google Sign-In failed');
+              persistAndClose(data.user);
+            } catch (err) {
+              setError(err.message);
+            } finally {
+              setLoading(false);
+            }
           }
-        }
+        });
+        googleBtnRef.current.innerHTML = '';
+        window.google.accounts.id.renderButton(googleBtnRef.current, {
+          theme: 'outline',
+          size: 'large',
+          width: 360,
+          text: 'continue_with',
+          shape: 'rectangular'
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    if (initGoogleButton()) return;
+    const timer = setInterval(() => {
+      if (initGoogleButton()) clearInterval(timer);
+    }, 300);
+    const handleForgotRequest = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+    setLoading(true);
+    try {
+      const res = await fetch(`${getApiBase()}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
       });
-      googleBtnRef.current.innerHTML = '';
-      window.google.accounts.id.renderButton(googleBtnRef.current, {
-        theme: 'outline',
-        size: 'large',
-        width: 360,
-        text: 'continue_with',
-        shape: 'rectangular'
-      });
-    } catch {
-      // Fallback button remains usable
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to send reset code.');
+      setSuccessMsg(data.message || `6-digit reset code sent to ${email}.`);
+      setResetStep('verify');
+    } catch (err) {
+      setError(err.message || 'Unable to send reset email.');
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+    setLoading(true);
+    try {
+      const res = await fetch(`${getApiBase()}/api/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otpCode, newPassword })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Password reset failed.');
+      setSuccessMsg(data.message || 'Password updated! Please sign in.');
+      setMode('login');
+      setPassword('');
+      setOtpCode('');
+      setNewPassword('');
+      setResetStep('request');
+    } catch (err) {
+      setError(err.message || 'Unable to reset password.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return () => clearInterval(timer);
   }, [isOpen, googleClientId]);
 
   if (!isOpen) return null;
@@ -129,6 +198,54 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
     }
   };
 
+  const handleForgotRequest = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+    setLoading(true);
+    try {
+      const res = await fetch(`${getApiBase()}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to send reset code.');
+      setSuccessMsg(data.message || `6-digit reset code sent to ${email}.`);
+      setResetStep('verify');
+    } catch (err) {
+      setError(err.message || 'Unable to send reset email.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+    setLoading(true);
+    try {
+      const res = await fetch(`${getApiBase()}/api/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otpCode, newPassword })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Password reset failed.');
+      setSuccessMsg(data.message || 'Password updated! Please sign in.');
+      setMode('login');
+      setPassword('');
+      setOtpCode('');
+      setNewPassword('');
+      setResetStep('request');
+    } catch (err) {
+      setError(err.message || 'Unable to reset password.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
@@ -136,10 +253,12 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
-              {mode === 'login' ? 'Sign in to Shree Travels' : 'Create Your Account'}
+              {mode === 'login' ? 'Sign in to Shree Travels' : mode === 'register' ? 'Create Your Account' : 'Reset Your Password'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Fast checkout, saved details & instant e-tickets
+              {mode === 'forgot'
+                ? 'We will email a 6-digit verification code to reset your password'
+                : 'Fast checkout, saved details & instant e-tickets'}
             </p>
           </div>
           <button
@@ -158,6 +277,102 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
               <span>{error}</span>
             </div>
           )}
+
+          {successMsg && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
+              <span>{successMsg}</span>
+            </div>
+          )}
+
+          {mode === 'forgot' ? (
+            <div className="space-y-4">
+              {resetStep === 'request' ? (
+                <form onSubmit={handleForgotRequest} className="space-y-3.5">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">Registered Email Address</label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#0066cc]"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-2.5 rounded-xl bg-[#0066cc] hover:bg-[#0052a3] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+                    <span>Send Reset Code to Email</span>
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleResetPassword} className="space-y-3.5">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">6-Digit Code from Email</label>
+                    <div className="relative">
+                      <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        required
+                        maxLength={6}
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        placeholder="Enter 6-digit code"
+                        className="w-full pl-9 pr-3 py-2.5 text-sm tracking-widest font-bold border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#0066cc]"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">New Password</label>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type={showPass ? 'text' : 'password'}
+                        required
+                        minLength={6}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="Minimum 6 characters"
+                        className="w-full pl-9 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#0066cc]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPass(!showPass)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      >
+                        {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-2.5 rounded-xl bg-[#0066cc] hover:bg-[#0052a3] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    <span>Update Password</span>
+                  </button>
+                </form>
+              )}
+
+              <button
+                type="button"
+                onClick={() => { setMode('login'); setError(''); setSuccessMsg(''); setResetStep('request'); }}
+                className="w-full text-xs font-semibold text-slate-600 hover:text-[#0066cc] flex items-center justify-center gap-1.5 pt-1 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Sign In</span>
+              </button>
+            </div>
+          ) : (
+            <>
 
           {/* Continue with Google */}
           {googleClientId ? (
@@ -272,7 +487,18 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">Password</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-slate-700">Password</label>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => { setMode('forgot'); setError(''); setSuccessMsg(''); setResetStep('request'); }}
+                    className="text-xs font-semibold text-[#0066cc] hover:underline cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -311,7 +537,7 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
                 New to Shree Travels?{' '}
                 <button
                   type="button"
-                  onClick={() => { setMode('register'); setError(''); }}
+                  onClick={() => { setMode('register'); setError(''); setSuccessMsg(''); }}
                   className="font-bold text-[#0066cc] hover:underline cursor-pointer"
                 >
                   Create an account
@@ -322,7 +548,7 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
                 Already have an account?{' '}
                 <button
                   type="button"
-                  onClick={() => { setMode('login'); setError(''); }}
+                  onClick={() => { setMode('login'); setError(''); setSuccessMsg(''); }}
                   className="font-bold text-[#0066cc] hover:underline cursor-pointer"
                 >
                   Sign in
@@ -330,6 +556,8 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
               </>
             )}
           </div>
+            </>
+          )}
         </div>
       </div>
     </div>

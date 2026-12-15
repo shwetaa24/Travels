@@ -55,9 +55,9 @@ const WEEKLY_REVENUE = [
 export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
   const [activeNav, setActiveNav] = useState('dashboard'); // dashboard | admins | operators | gateways | audit
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isLocked, setIsLocked] = useState(false);
+  const [isLocked, setIsLocked] = useState(() => !sessionStorage.getItem('shree_superadmin_token'));
   const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState(false);
+  const [pinError, setPinError] = useState('');
   const [toast, setToast] = useState('');
 
   const [settings, setSettings] = useState(() => {
@@ -140,7 +140,7 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
         if (Array.isArray(nLogs)) setNotifLogs(nLogs);
       })
       .catch(() => {});
-  }, []);
+  }, [isLocked]);
 
   const handleSaveNotifConfig = async () => {
     localStorage.setItem('shree_notif_settings', JSON.stringify(notifConfig));
@@ -368,14 +368,23 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
     showToast('Master JSON backup downloaded');
   };
 
-  const handleUnlock = (e) => {
+  const handleUnlock = async (e) => {
     e.preventDefault();
-    if (pinInput === '1234' || pinInput.trim().length >= 4) {
-      setIsLocked(false);
-      setPinInput('');
-      setPinError(false);
-    } else {
-      setPinError(true);
+    setPinError('');
+    try {
+      const res = await apiFetch('/api/superadmin/unlock', {
+        method: 'POST',
+        body: JSON.stringify({ pin: pinInput.trim() })
+      }, 5000);
+      if (res?.token) {
+        sessionStorage.setItem('shree_superadmin_token', res.token);
+        setIsLocked(false);
+        setPinInput('');
+      } else {
+        setPinError('Invalid Master PIN.');
+      }
+    } catch {
+      setPinError('Invalid Master PIN or too many failed attempts.');
     }
   };
 
@@ -399,18 +408,18 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
           <div>
             <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">Shree Travels Enterprise</span>
             <h1 className="text-2xl font-black mt-1">SuperAdmin Vault Locked</h1>
-            <p className="text-xs text-slate-400 mt-1">Enter Master Security PIN (Demo PIN: <strong className="text-amber-300">1234</strong>)</p>
+            <p className="text-xs text-slate-400 mt-1">Enter Master Security PIN (Default PIN: <strong className="text-amber-300">2026</strong> • Change in server/.env)</p>
           </div>
           <form onSubmit={handleUnlock} className="space-y-3">
             <input
               type="password"
-              maxLength={6}
+              maxLength={12}
               value={pinInput}
-              onChange={(e) => { setPinInput(e.target.value); setPinError(false); }}
-              placeholder="Enter 4-digit Master PIN"
+              onChange={(e) => { setPinInput(e.target.value); setPinError(''); }}
+              placeholder="Enter Master PIN"
               className="w-full text-center tracking-[0.5em] text-lg font-black py-3 px-4 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-hidden focus:border-amber-400"
             />
-            {pinError && <p className="text-xs text-rose-400 font-bold">Enter at least 4 digits (e.g. 1234)</p>}
+            {pinError && <p className="text-xs text-rose-400 font-bold">{pinError}</p>}
             <button
               type="submit"
               className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer"
@@ -544,7 +553,10 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
               </span>
             )}
             <button
-              onClick={() => setIsLocked(true)}
+              onClick={() => {
+                sessionStorage.removeItem('shree_superadmin_token');
+                setIsLocked(true);
+              }}
               className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
               title="Lock SuperAdmin Console"
             >
@@ -1037,12 +1049,18 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
                       { label: 'Gmail', host: 'smtp.gmail.com', port: 587, secure: false },
                       { label: 'Gmail SSL (465)', host: 'smtp.gmail.com', port: 465, secure: true },
                       { label: 'Outlook / Hotmail', host: 'smtp.office365.com', port: 587, secure: false },
-                      { label: 'Brevo (Free 300/day)', host: 'smtp-relay.brevo.com', port: 587, secure: false },
+                      { label: 'Brevo (Free 300/day)', host: 'smtp-relay.brevo.com', port: 587, secure: false, fromEmail: 'rajutravels09@gmail.com' },
                     ].map(p => (
                       <button
                         key={p.label}
                         type="button"
-                        onClick={() => setNotifConfig({ ...notifConfig, smtpHost: p.host, smtpPort: p.port, smtpSecure: p.secure })}
+                        onClick={() => setNotifConfig({
+                          ...notifConfig,
+                          smtpHost: p.host,
+                          smtpPort: p.port,
+                          smtpSecure: p.secure,
+                          ...(p.fromEmail ? { fromEmail: p.fromEmail } : {})
+                        })}
                         className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300 cursor-pointer"
                       >
                         {p.label}
@@ -1072,26 +1090,36 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Your Real Sender Gmail / Email</label>
+                      <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">SMTP Login (Brevo Login / Gmail)</label>
                       <input
-                        type="email"
+                        type="text"
                         value={notifConfig.smtpUser}
                         onChange={(e) => setNotifConfig({ ...notifConfig, smtpUser: e.target.value })}
-                        placeholder="e.g. yourname@gmail.com"
+                        placeholder="e.g. xxxxx@smtp-brevo.com"
                         className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-amber-300"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">16-Digit Gmail App Password</label>
+                      <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">SMTP Key / Password</label>
                       <input
                         type="password"
                         value={notifConfig.smtpPass}
                         onChange={(e) => setNotifConfig({ ...notifConfig, smtpPass: e.target.value })}
-                        placeholder="abcd efgh ijkl mnop (spaces auto-trimmed)"
+                        placeholder="xsmtpsib-... (Brevo SMTP Key)"
                         className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-white"
                       />
                     </div>
-                    <div className="sm:col-span-2">
+                    <div>
+                      <label className="text-[10px] font-bold text-sky-300 uppercase block mb-1">Verified Sender Email (From)</label>
+                      <input
+                        type="email"
+                        value={notifConfig.fromEmail || 'rajutravels09@gmail.com'}
+                        onChange={(e) => setNotifConfig({ ...notifConfig, fromEmail: e.target.value })}
+                        placeholder="rajutravels09@gmail.com"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-sky-500/40 text-xs font-semibold text-sky-200"
+                      />
+                    </div>
+                    <div>
                       <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Sender Display Name</label>
                       <input
                         type="text"

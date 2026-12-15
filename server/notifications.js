@@ -37,6 +37,7 @@ export function getNotificationConfig() {
     smtpSecure: saved.smtpSecure ?? (Number(saved.smtpPort || process.env.SMTP_PORT || 587) === 465),
     smtpUser: saved.smtpUser || process.env.SMTP_USER || '',
     smtpPass: saved.smtpPass || process.env.SMTP_PASS || '',
+    fromEmail: saved.fromEmail || process.env.SMTP_FROM_EMAIL || 'rajutravels09@gmail.com',
     fromName: saved.fromName || process.env.SMTP_FROM_NAME || 'Shree Travels Agency Kolhapur',
     adminEmail: saved.adminEmail || process.env.ADMIN_ALERT_EMAIL || saved.smtpUser || 'rajutravels09@gmail.com',
     adminWhatsappNumber: saved.adminWhatsappNumber || process.env.ADMIN_ALERT_WHATSAPP || saved.agencyWhatsappNumber || process.env.AGENCY_WHATSAPP_NUMBER || '919422425629',
@@ -53,14 +54,48 @@ export function getNotificationConfig() {
   };
 }
 
+// Escape user-supplied strings before interpolating into HTML emails (prevents HTML/XSS injection)
+export function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const SECRET_MASK = '••••••••••••';
+
+export function maskNotificationConfig(cfg) {
+  return {
+    ...cfg,
+    smtpPass: cfg.smtpPass ? SECRET_MASK : '',
+    whatsappToken: cfg.whatsappToken ? SECRET_MASK : '',
+    twilioAuthToken: cfg.twilioAuthToken ? SECRET_MASK : '',
+    hasSmtpPass: Boolean(cfg.smtpPass),
+    hasWhatsappToken: Boolean(cfg.whatsappToken),
+    hasTwilioToken: Boolean(cfg.twilioAuthToken),
+  };
+}
+
 export function saveNotificationConfig(newConfig) {
+  const existing = getNotificationConfig();
+  const resolveSecret = (incoming, current) => {
+    const val = String(incoming ?? '').trim();
+    if (!val || val === SECRET_MASK || /^\u2022+$/.test(val)) return current || '';
+    return val;
+  };
   const cleaned = {
+    ...existing,
     ...newConfig,
-    smtpHost: String(newConfig.smtpHost || 'smtp.gmail.com').trim(),
-    smtpPort: Number(newConfig.smtpPort) || 587,
-    smtpUser: String(newConfig.smtpUser || '').trim(),
-    // Automatically remove spaces from 16-digit Gmail App Passwords (e.g. "abcd efgh ijkl mnop")
-    smtpPass: String(newConfig.smtpPass || '').replace(/\s+/g, ''),
+    smtpHost: String(newConfig.smtpHost || existing.smtpHost || 'smtp.gmail.com').trim(),
+    smtpPort: Number(newConfig.smtpPort) || existing.smtpPort || 587,
+    smtpUser: String(newConfig.smtpUser ?? existing.smtpUser ?? '').trim(),
+    fromEmail: String(newConfig.fromEmail || newConfig.smtpUser || existing.fromEmail || 'rajutravels09@gmail.com').trim(),
+    // Preserve existing secret if masked placeholder was sent back from UI
+    smtpPass: resolveSecret(newConfig.smtpPass, existing.smtpPass).replace(/\s+/g, ''),
+    whatsappToken: resolveSecret(newConfig.whatsappToken, existing.whatsappToken),
+    twilioAuthToken: resolveSecret(newConfig.twilioAuthToken, existing.twilioAuthToken),
   };
   const now = new Date().toISOString();
   db.prepare(`
@@ -123,27 +158,27 @@ export function buildTicketHtml(booking) {
       <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #334155;">
         <tr>
           <td style="padding: 8px 0; color: #64748b;">Passenger Name</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right;">${booking.passenger?.fullName || 'Guest'}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right;">${escapeHtml(booking.passenger?.fullName || 'Guest')}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #64748b;">Mobile Number</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right;">${booking.passenger?.phone || '-'}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right;">${escapeHtml(booking.passenger?.phone || '-')}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #64748b;">Service / Journey</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right;">${booking.item?.title || '-'}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right;">${escapeHtml(booking.item?.title || '-')}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #64748b;">Details</td>
-          <td style="padding: 8px 0; text-align: right;">${booking.item?.details || '-'}</td>
+          <td style="padding: 8px 0; text-align: right;">${escapeHtml(booking.item?.details || '-')}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #64748b;">Seats / Berths</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right;">${seatsText}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right;">${escapeHtml(seatsText)}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #64748b;">Payment Method</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; color: #0066cc;">${booking.pricing?.paymentLabel || 'Online'}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right; color: #0066cc;">${escapeHtml(booking.pricing?.paymentLabel || 'Online')}</td>
         </tr>
         <tr style="border-top: 2px dashed #e2e8f0;">
           <td style="padding: 14px 0 4px; font-size: 15px; font-weight: 800; color: #0f172a;">Total Amount</td>
@@ -234,9 +269,11 @@ export async function sendBookingEmail(booking, overrideConfig) {
 
   try {
     const transporter = createTransporter(config);
+    const senderAddr = String(config.fromEmail || config.smtpUser).trim();
     const info = await transporter.sendMail({
-      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${config.smtpUser}>`,
+      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${senderAddr}>`,
       to: recipient,
+      replyTo: senderAddr,
       subject,
       html
     });
@@ -463,12 +500,12 @@ export async function sendAdminBookingEmail(booking, overrideConfig) {
     <div style="background: #ffffff; padding: 22px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; font-size: 13px; color: #334155;">
       <p style="margin-top: 0;"><strong>Amount Paid:</strong> <span style="color: #059669; font-size: 16px; font-weight: 800;">₹${Number(booking.pricing?.total || 0).toLocaleString('en-IN')}</span> (${booking.pricing?.paymentLabel || 'Razorpay'}${paymentRef})</p>
       <table style="width: 100%; border-collapse: collapse;">
-        <tr><td style="padding: 6px 0; color: #64748b;">Customer</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${booking.passenger?.fullName || 'Guest'}</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Phone</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${booking.passenger?.phone || '-'}</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Email</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${booking.passenger?.email || '-'}</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Service</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${booking.item?.title || '-'}</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Details</td><td style="padding: 6px 0; text-align: right;">${booking.item?.details || '-'}</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Seats / Berths</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${seatsText}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Customer</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${escapeHtml(booking.passenger?.fullName || 'Guest')}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Phone</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${escapeHtml(booking.passenger?.phone || '-')}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Email</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${escapeHtml(booking.passenger?.email || '-')}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Service</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${escapeHtml(booking.item?.title || '-')}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Details</td><td style="padding: 6px 0; text-align: right;">${escapeHtml(booking.item?.details || '-')}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Seats / Berths</td><td style="padding: 6px 0; font-weight: 700; text-align: right;">${escapeHtml(seatsText)}</td></tr>
       </table>
     </div>
   </div>`;
@@ -494,9 +531,11 @@ export async function sendAdminBookingEmail(booking, overrideConfig) {
 
   try {
     const transporter = createTransporter(config);
+    const senderAddr = String(config.fromEmail || config.smtpUser).trim();
     const info = await transporter.sendMail({
-      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${config.smtpUser}>`,
+      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${senderAddr}>`,
       to: adminRecipient,
+      replyTo: senderAddr,
       subject,
       html
     });
@@ -651,6 +690,177 @@ export async function sendAdminBookingWhatsApp(booking, overrideConfig) {
     waUrl,
     message: `Admin WhatsApp alert ready for +${adminPhone}.`
   };
+}
+
+export async function sendWelcomeEmail(user, isNewAccount = false) {
+  const config = getNotificationConfig();
+  const recipient = String(user?.email || '').trim();
+  const name = user?.name || 'Valued Traveler';
+  const subject = isNewAccount
+    ? `Welcome to Shree Travels, ${name}!`
+    : `Welcome back to Shree Travels, ${name}!`;
+
+  if (!config.emailEnabled || !recipient) {
+    return { channel: 'WELCOME_EMAIL', status: 'SKIPPED', recipient, message: 'Email notifications disabled or missing email.' };
+  }
+
+  const html = `
+  <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 24px; border-radius: 14px;">
+    <div style="background: linear-gradient(135deg, #0066cc, #1e3a8a); color: #ffffff; padding: 24px; border-radius: 12px 12px 0 0;">
+      <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.85;">Shree Travels • Kolhapur</div>
+      <h1 style="margin: 6px 0 0; font-size: 22px; font-weight: 800;">${isNewAccount ? 'Welcome to Shree Travels!' : 'Welcome Back to Shree Travels!'}</h1>
+    </div>
+    <div style="background: #ffffff; padding: 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; color: #334155; font-size: 14px; line-height: 1.6;">
+      <p style="margin-top: 0;">Namaskar <strong>${escapeHtml(name)}</strong>,</p>
+      <p>Thank you for signing in to <strong>Shree Travels</strong> (${escapeHtml(recipient)}). Your account is active for fast online bookings of ST &amp; Private Bus Travels, Flights, Special Tours, Visa, Passport, Foreign Exchange, Hotels, Trains, and Travel Insurance.</p>
+      <div style="margin: 18px 0; padding: 14px 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; font-size: 13px; color: #1e40af;">
+        <strong>Need assistance?</strong><br/>
+        Shree Travels — 2019, Yashwant Park, Nr. Dattaji Park, 8th Lane, Rajarampuri, Kolhapur – 416008<br/>
+        Mobile: 09422425629, 9765720890 | Tel: 0231-2533099
+      </div>
+      <p style="font-size: 12px; color: #64748b; margin-bottom: 0;">If this sign-in wasn't you, please reply immediately or contact our office.</p>
+    </div>
+  </div>`;
+
+  const cleanPass = String(config.smtpPass || '').replace(/\s+/g, '');
+  if (!config.smtpHost || !config.smtpUser || !cleanPass) {
+    logNotification({
+      bookingId: user?.id || 'AUTH',
+      channel: 'WELCOME_EMAIL',
+      recipient,
+      subject,
+      preview: `Welcome email queued for ${recipient}`,
+      status: 'CONFIG_REQUIRED',
+      errorText: 'Missing Brevo/Gmail SMTP credentials.'
+    });
+    return {
+      channel: 'WELCOME_EMAIL',
+      status: 'CONFIG_REQUIRED',
+      recipient,
+      message: 'Add Brevo/Gmail SMTP keys in SuperAdmin or server/.env to deliver welcome emails.'
+    };
+  }
+
+  try {
+    const transporter = createTransporter(config);
+    const senderAddr = String(config.fromEmail || config.smtpUser).trim();
+    const info = await transporter.sendMail({
+      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${senderAddr}>`,
+      to: recipient,
+      replyTo: senderAddr,
+      subject,
+      html
+    });
+    logNotification({
+      bookingId: user?.id || 'AUTH',
+      channel: 'WELCOME_EMAIL',
+      recipient,
+      subject,
+      preview: `Welcome email sent • MsgID: ${info.messageId}`,
+      status: 'SENT'
+    });
+    return { channel: 'WELCOME_EMAIL', status: 'SENT', recipient, message: `Welcome email sent to ${recipient}.` };
+  } catch (err) {
+    logNotification({
+      bookingId: user?.id || 'AUTH',
+      channel: 'WELCOME_EMAIL',
+      recipient,
+      subject,
+      preview: 'Welcome email failed',
+      status: 'FAILED',
+      errorText: err.message
+    });
+    return { channel: 'WELCOME_EMAIL', status: 'FAILED', recipient, message: `Welcome email failed: ${err.message}` };
+  }
+}
+
+export async function sendPasswordResetEmail(email, name, otpCode) {
+  const config = getNotificationConfig();
+  const recipient = String(email || '').trim();
+  const subject = `Your Shree Travels Password Reset Code: ${otpCode}`;
+
+  if (!config.emailEnabled || !recipient) {
+    return { channel: 'PASSWORD_RESET', status: 'DISABLED', recipient, message: 'Email notifications are disabled.' };
+  }
+
+  const html = `
+  <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 24px; border-radius: 14px;">
+    <div style="background: #0f172a; color: #ffffff; padding: 22px 24px; border-radius: 12px 12px 0 0;">
+      <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #38bdf8;">Shree Travels Account Security</div>
+      <h1 style="margin: 6px 0 0; font-size: 20px; font-weight: 800;">Password Reset Verification Code</h1>
+    </div>
+    <div style="background: #ffffff; padding: 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; color: #334155; font-size: 14px; line-height: 1.6;">
+      <p style="margin-top: 0;">Namaskar <strong>${escapeHtml(name || 'Traveler')}</strong>,</p>
+      <p>We received a request to reset the password for your Shree Travels account (<strong>${escapeHtml(recipient)}</strong>). Enter the 6-digit verification code below on the website:</p>
+      <div style="margin: 20px 0; text-align: center;">
+        <div style="display: inline-block; padding: 14px 28px; background: #eff6ff; border: 2px dashed #0066cc; border-radius: 12px; font-size: 28px; font-weight: 900; letter-spacing: 8px; color: #0066cc;">
+          ${otpCode}
+        </div>
+      </div>
+      <p style="font-size: 12px; color: #64748b;">This code expires in <strong>15 minutes</strong>. If you did not request a password reset, you can safely ignore this email.</p>
+    </div>
+  </div>`;
+
+  const cleanPass = String(config.smtpPass || '').replace(/\s+/g, '');
+  if (!config.smtpHost || !config.smtpUser || !cleanPass) {
+    logNotification({
+      bookingId: 'PWD-RESET',
+      channel: 'PASSWORD_RESET',
+      recipient,
+      subject,
+      preview: `Reset OTP ${otpCode} prepared for ${recipient}`,
+      status: 'CONFIG_REQUIRED',
+      errorText: 'Missing Brevo/Gmail SMTP credentials.'
+    });
+    return {
+      channel: 'PASSWORD_RESET',
+      status: 'CONFIG_REQUIRED',
+      recipient,
+      message: 'SMTP credentials not configured yet. Add Brevo/Gmail SMTP keys in SuperAdmin or server/.env to deliver real emails.'
+    };
+  }
+
+  try {
+    const transporter = createTransporter(config);
+    const senderAddr = String(config.fromEmail || config.smtpUser).trim();
+    const info = await transporter.sendMail({
+      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${senderAddr}>`,
+      to: recipient,
+      replyTo: senderAddr,
+      subject,
+      html
+    });
+    logNotification({
+      bookingId: 'PWD-RESET',
+      channel: 'PASSWORD_RESET',
+      recipient,
+      subject,
+      preview: `Password reset OTP delivered • MsgID: ${info.messageId}`,
+      status: 'SENT'
+    });
+    return {
+      channel: 'PASSWORD_RESET',
+      status: 'SENT',
+      recipient,
+      message: `Password reset code sent to ${recipient}. Check your inbox (or Spam folder).`
+    };
+  } catch (err) {
+    logNotification({
+      bookingId: 'PWD-RESET',
+      channel: 'PASSWORD_RESET',
+      recipient,
+      subject,
+      preview: 'Password reset email failed',
+      status: 'FAILED',
+      errorText: err.message
+    });
+    return {
+      channel: 'PASSWORD_RESET',
+      status: 'FAILED',
+      recipient,
+      message: `Could not send reset email: ${err.message}`
+    };
+  }
 }
 
 export async function sendTestEmail(toEmail, overrideConfig) {

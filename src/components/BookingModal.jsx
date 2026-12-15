@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   X, CheckCircle2, CreditCard, User, Sparkles, Printer, 
-  QrCode, Plane, ArrowRight, Smartphone, Landmark, Store, Mail, MessageSquare, ShieldCheck
+  QrCode, Plane, ArrowRight, Smartphone, Landmark, Store, Mail, MessageSquare, ShieldCheck, History, ChevronDown, ChevronUp
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { EMI_BANKS } from '../data/mockData';
@@ -27,7 +27,7 @@ export default function BookingModal({ bookingItem, currentUser, onClose, onBook
   });
 
   useEffect(() => {
-    apiFetch('/api/superadmin/payment-settings')
+    apiFetch('/api/public/payment-methods')
       .then(remote => {
         if (remote && Object.keys(remote).length > 0) {
           setGateway(prev => ({ ...prev, ...remote }));
@@ -65,6 +65,30 @@ export default function BookingModal({ bookingItem, currentUser, onClose, onBook
   const [notifyWhatsapp, setNotifyWhatsapp] = useState(true);
   const [dispatchStatus, setDispatchStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Returning User's Previous Booking History
+  const [previousBookings, setPreviousBookings] = useState([]);
+  const [showHistory, setShowHistory] = useState(true);
+
+  useEffect(() => {
+    const lookupEmail = (currentUser?.email || email || '').trim();
+    const lookupPhone = (currentUser?.phone || phone || '').replace(/\D/g, '');
+    if (!lookupEmail.includes('@') && lookupPhone.length < 10) {
+      setPreviousBookings([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams();
+      if (lookupEmail.includes('@')) params.set('email', lookupEmail);
+      if (lookupPhone.length >= 10) params.set('phone', lookupPhone);
+      apiFetch(`/api/bookings?${params.toString()}`)
+        .then((rows) => {
+          if (Array.isArray(rows)) setPreviousBookings(rows.slice(0, 5));
+        })
+        .catch(() => {});
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [currentUser, email, phone]);
 
   if (!bookingItem) return null;
 
@@ -351,6 +375,56 @@ export default function BookingModal({ bookingItem, currentUser, onClose, onBook
                   </div>
                 </div>
               </div>
+
+              {/* Returning Customer Previous Booking History */}
+              {previousBookings.length > 0 && (
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/80 overflow-hidden">
+                  <div className="px-4 py-2.5 flex items-center justify-between gap-2 bg-white border-b border-slate-200/70">
+                    <button
+                      type="button"
+                      onClick={() => setShowHistory(!showHistory)}
+                      className="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer"
+                    >
+                      <History className="w-4 h-4 text-[#0066cc]" />
+                      <span>Your Previous Booking History ({previousBookings.length})</span>
+                      {showHistory ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const last = previousBookings[0]?.passenger;
+                        if (last) {
+                          if (last.fullName) setFullName(last.fullName);
+                          if (last.email) setEmail(last.email);
+                          if (last.phone) setPhone(last.phone);
+                          if (last.age) setAge(String(last.age));
+                          if (last.gender) setGender(last.gender);
+                        }
+                      }}
+                      className="text-[11px] font-semibold text-[#0066cc] hover:underline cursor-pointer"
+                    >
+                      Auto-fill from last trip
+                    </button>
+                  </div>
+                  {showHistory && (
+                    <div className="p-3 space-y-2 max-h-36 overflow-y-auto">
+                      {previousBookings.map((prev) => (
+                        <div key={prev.id} className="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-900 truncate">{prev.item?.title}</div>
+                            <div className="text-[11px] text-slate-500">
+                              PNR #{prev.id} • {prev.createdAt ? new Date(prev.createdAt).toLocaleDateString('en-IN') : ''} • {prev.status}
+                            </div>
+                          </div>
+                          <span className="font-bold text-[#0066cc] shrink-0">
+                            ₹{Number(prev.pricing?.total || 0).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Traveler Details */}
               <div>

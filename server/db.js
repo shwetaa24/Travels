@@ -149,6 +149,17 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS idx_customer_email ON customer_users(email);
+
+  CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    otp_code TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_password_resets_email ON password_resets(email);
 `);
 
 // ==========================================
