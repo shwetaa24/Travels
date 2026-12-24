@@ -42,16 +42,16 @@ export default function EaseMyTripHeroWidget({
 
   return (
     <section className="relative text-white py-5 sm:py-6 overflow-hidden bg-slate-900">
-      {/* Subtle Photographic Banner */}
+      {/* Subtle Photographic Banner with Slow Ken Burns Motion */}
       <img
         key={banner.image}
         src={banner.image}
         alt={banner.title}
-        className="absolute inset-0 w-full h-full object-cover object-center opacity-45"
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-45 animate-ken-burns"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/80 to-slate-900/70" />
 
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 relative z-10">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 relative z-10 animate-tab-enter">
         {/* Clean Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
           <div>

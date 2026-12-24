@@ -3,6 +3,10 @@
 export function getApiBase() {
   if (typeof window === 'undefined') return 'http://localhost:5000';
   if (window.location.protocol === 'file:') return 'http://localhost:5000';
+  // Same-origin when served directly by Docker / Node Express or behind HTTPS reverse proxy
+  if (window.location.protocol === 'https:' || window.location.port === '5000' || window.location.port === '') {
+    return window.location.origin;
+  }
   const host = window.location.hostname || 'localhost';
   return `http://${host}:5000`;
 }

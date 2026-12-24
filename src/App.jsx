@@ -228,7 +228,7 @@ export default function App() {
       />
 
       {activeTab === 'landing' ? (
-        <main className="flex-1">
+        <main key="landing" className="flex-1 animate-tab-enter">
           <HomePage
             onNavigate={handleTabChange}
             onQuickRoute={handleQuickRoute}
@@ -250,7 +250,7 @@ export default function App() {
             onSearch={handleSearchSubmit}
           />
 
-          <main ref={resultsRef} className="flex-1 max-w-[1280px] mx-auto w-full px-4 sm:px-6 pt-6 pb-12 sm:pb-16 scroll-mt-24">
+          <main key={activeTab} ref={resultsRef} className="flex-1 max-w-[1280px] mx-auto w-full px-4 sm:px-6 pt-6 pb-12 sm:pb-16 scroll-mt-24 animate-tab-enter">
         {activeTab === 'buses' && (
           <KolhapurBusSearch 
             mode="bus"

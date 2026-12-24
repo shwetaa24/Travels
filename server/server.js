@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import crypto from 'crypto';
 import { db, DB_FILE_PATH, recordAuditLog, formatBookingRow } from './db.js';
 import {
@@ -1763,6 +1765,17 @@ app.get('/api/health', (req, res) => {
     serverTime: new Date().toISOString()
   });
 });
+
+// Serve built frontend bundle when running inside Docker or production
+const __serverFilename = fileURLToPath(import.meta.url);
+const __serverDirname = path.dirname(__serverFilename);
+const distDir = path.resolve(__serverDirname, '../dist');
+if (fs.existsSync(path.join(distDir, 'index.html'))) {
+  app.use(express.static(distDir));
+  app.get(/^\/(?!api\/).*/, (req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`🚀 Shree Travels Backend API + SQLite DB running on http://localhost:${PORT}`);
