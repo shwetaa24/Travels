@@ -1,9 +1,11 @@
 import React, { useRef, useState } from 'react';
 import {
   Bus, BedDouble, PhoneCall, MapPin, Mail, UserCheck,
-  ShieldCheck, Sparkles, ArrowUpRight, Play, Pause, Film
+  ShieldCheck, Sparkles, ArrowUpRight, Play, Pause, Film,
+  Star, CheckCircle2, Plus, Minus, Send, Calendar, Compass
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
+import { apiFetch } from '../utils/api';
 
 const VIDEO_REELS = [
   {
@@ -40,49 +42,104 @@ const VIDEO_REELS = [
   },
 ];
 
-const REEL_DESTINATIONS = [
+const CURATED_PLANS = [
   {
     name: 'Bali, Indonesia',
-    tag: 'International Tour',
-    tab: 'holidays',
+    duration: '6 Nights / 7 Days',
+    split: '2N Seminyak • 1N Nusa Penida • 3N Ubud',
+    tagline: 'Private pool villas, sunset cliffs & beach clubs',
+    price: '₹48,999',
+    badge: 'Best Seller',
     image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&auto=format&fit=crop&q=80'
   },
   {
-    name: 'Kashmir Valley',
-    tag: 'Domestic Tour',
-    tab: 'holidays',
-    image: 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?w=600&auto=format&fit=crop&q=80'
+    name: 'Thailand (Phuket & Krabi)',
+    duration: '6 Nights / 7 Days',
+    split: '2N Bangkok • 2N Krabi • 2N Phuket',
+    tagline: 'Phi Phi island hopping, coral beaches & city nightlife',
+    price: '₹39,500',
+    badge: 'Couple Favorite',
+    image: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=600&auto=format&fit=crop&q=80'
   },
   {
-    name: 'Dubai, UAE',
-    tag: 'Visa + Flights',
-    tab: 'visa',
-    image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&auto=format&fit=crop&q=80'
+    name: 'Vietnam Discovery',
+    duration: '7 Nights / 8 Days',
+    split: '2N Hanoi • 2N Da Nang • 2N Phu Quoc • 1N Ha Long',
+    tagline: 'Lantern towns, bay cruises & mountain lodges',
+    price: '₹44,900',
+    badge: 'Trending',
+    image: 'https://images.unsplash.com/photo-1528127269322-539801943592?w=600&auto=format&fit=crop&q=80'
   },
   {
-    name: 'Goa Beaches',
-    tag: 'Direct Express',
-    tab: 'travels',
-    image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600&auto=format&fit=crop&q=80'
-  },
-  {
-    name: 'Maldives',
-    tag: 'Luxury Resorts',
-    tab: 'hotels',
+    name: 'Maldives Luxury Escape',
+    duration: '4 Nights / 5 Days',
+    split: '4N Water Villa / Beach Resort • Speedboat Transfer',
+    tagline: 'Candlelight dinners, snorkeling & turquoise lagoons',
+    price: '₹62,000',
+    badge: 'Honeymoon',
     image: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=600&auto=format&fit=crop&q=80'
   },
   {
-    name: 'Switzerland',
-    tag: 'Europe Special',
-    tab: 'holidays',
-    image: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=600&auto=format&fit=crop&q=80'
+    name: 'Dubai & Abu Dhabi',
+    duration: '5 Nights / 6 Days',
+    split: 'Burj Khalifa • Desert Safari • Marina Cruise + eVisa',
+    tagline: 'Express 48h UAE visa, direct flights & 4-star stays',
+    price: '₹38,500',
+    badge: 'Visa Included',
+    image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&auto=format&fit=crop&q=80'
   },
+  {
+    name: 'Kashmir Paradise',
+    duration: '5 Nights / 6 Days',
+    split: '2N Srinagar Houseboat • 2N Gulmarg • 1N Pahalgam',
+    tagline: 'Shikara rides, snow peaks & Mughal gardens',
+    price: '₹18,999',
+    badge: 'Domestic Special',
+    image: 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?w=600&auto=format&fit=crop&q=80'
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Are your Domestic & International tour packages customizable?',
+    a: 'Yes! Every itinerary is 100% customizable—you can choose your preferred hotels, flight timings, number of nights, and sightseeing pace with full transparent cost split across Flights, Hotels, and Activities.'
+  },
+  {
+    q: 'Do you handle Visa, Passport, Forex, and Travel Insurance together?',
+    a: 'Yes. From our Kolhapur office, we manage tourist & student visas, fresh/Tatkal passports, RBI-compliant Foreign Exchange (currency notes & Forex cards), and cashless medical travel insurance under one roof.'
+  },
+  {
+    q: 'Do you provide 24x7 support during the trip?',
+    a: 'Absolutely. Every confirmed traveler receives instant e-tickets on Email & WhatsApp plus dedicated 24x7 phone and WhatsApp assistance from our Kolhapur team (09422425629 / 0231-2533099).'
+  },
+  {
+    q: 'How are payments, cancellations, and refunds handled?',
+    a: 'Payments are securely processed via Razorpay (UPI, Cards, Net Banking, 0% EMI). Approved cancellations are refunded directly to your original payment method within 5–7 business days as per our Cancellation & Refund Policy.'
+  }
 ];
 
 export default function HomePage({ onNavigate }) {
   const heroVideoRef = useRef(null);
   const [heroPlaying, setHeroPlaying] = useState(true);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
+
+  // Custom Trip Planner Form State
+  const [planner, setPlanner] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    destination: 'Bali',
+    adults: '2',
+    kids: '0',
+    travelDate: '',
+    nights: '5',
+    departureCity: 'Kolhapur / Pune / Mumbai',
+    flightsBooked: 'No',
+    message: ''
+  });
+  const [plannerSubmitted, setPlannerSubmitted] = useState(false);
+  const [plannerSubmitting, setPlannerSubmitting] = useState(false);
 
   const toggleHeroVideo = () => {
     const v = heroVideoRef.current;
@@ -94,6 +151,33 @@ export default function HomePage({ onNavigate }) {
       v.pause();
       setHeroPlaying(false);
     }
+  };
+
+  const handlePlannerSubmit = async (e) => {
+    e.preventDefault();
+    setPlannerSubmitting(true);
+    const fullMessage = `Destination: ${planner.destination} | Adults: ${planner.adults}, Kids: ${planner.kids} | Nights: ${planner.nights} | Travel Date: ${planner.travelDate || 'Flexible'} | From: ${planner.departureCity} | Flights Booked: ${planner.flightsBooked}${planner.message ? ` | Notes: ${planner.message}` : ''}`;
+    try {
+      await apiFetch('/api/inquiries', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: planner.name,
+          email: planner.email,
+          phone: planner.phone,
+          category: `Custom Trip Plan (${planner.destination})`,
+          message: fullMessage
+        })
+      }, 8000);
+    } catch {
+      // Offline fallback
+    }
+    setPlannerSubmitting(false);
+    setPlannerSubmitted(true);
+    setPlanner({
+      name: '', email: '', phone: '', destination: 'Bali',
+      adults: '2', kids: '0', travelDate: '', nights: '5',
+      departureCity: 'Kolhapur / Pune / Mumbai', flightsBooked: 'No', message: ''
+    });
   };
 
   return (
@@ -124,7 +208,6 @@ export default function HomePage({ onNavigate }) {
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-950/40" />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-slate-950/20" />
 
-        {/* Subtle Video Play/Pause Control */}
         {!videoFailed && (
           <button
             type="button"
@@ -139,9 +222,15 @@ export default function HomePage({ onNavigate }) {
 
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-14 sm:py-20 relative z-10 w-full">
           <div className="max-w-2xl space-y-4">
-            <div className="animate-fade-up stagger-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-medium text-blue-200">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>Rajarampuri, Kolhapur • Curated Journeys &amp; Instant Bookings</span>
+            <div className="animate-fade-up stagger-1 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-medium text-blue-200">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>Rajarampuri, Kolhapur • Curated Journeys</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-xs font-semibold text-emerald-200">
+                <Star className="w-3 h-3 fill-amber-300 text-amber-300" />
+                <span>4.9/5 Google Reviews</span>
+              </span>
             </div>
 
             <h1 className="animate-fade-up stagger-2 text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12]">
@@ -149,14 +238,22 @@ export default function HomePage({ onNavigate }) {
             </h1>
 
             <p className="animate-fade-up stagger-3 text-sm sm:text-base text-slate-200 leading-relaxed">
-              Book ST Buses, Private AC Sleeper Travels, Domestic &amp; International Flights, Special Tours, Visa, Passport, Foreign Exchange, and Travel Insurance—all in one place with instant e-tickets.
+              Handcrafted Couple &amp; Family Holiday Plans, Domestic &amp; International Flights, ST &amp; Private AC Sleeper Travels, Visa, Passport, Forex, and Travel Insurance—with full price transparency.
             </p>
 
             <div className="animate-fade-up stagger-4 flex flex-wrap items-center gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => onNavigate('buses')}
+                onClick={() => onNavigate('holidays')}
                 className="px-5 py-2.5 rounded-xl bg-[#0066cc] hover:bg-[#0052a3] text-white font-semibold text-sm shadow-lg shadow-blue-600/30 transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer"
+              >
+                <Compass className="w-4 h-4" />
+                <span>Explore Tour Plans</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('buses')}
+                className="px-5 py-2.5 rounded-xl bg-[#ef6614] hover:bg-[#d9550b] text-white font-semibold text-sm shadow-lg shadow-orange-600/30 transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer"
               >
                 <Bus className="w-4 h-4" />
                 <span>Book ST Bus</span>
@@ -164,32 +261,17 @@ export default function HomePage({ onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate('travels')}
-                className="px-5 py-2.5 rounded-xl bg-[#ef6614] hover:bg-[#d9550b] text-white font-semibold text-sm shadow-lg shadow-orange-600/30 transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer"
               >
                 <BedDouble className="w-4 h-4" />
                 <span>Private Travels</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('holidays')}
-                className="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold text-sm transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
-              >
-                Explore Special Tours
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
-                className="px-4 py-2.5 rounded-xl text-slate-100 hover:text-white font-semibold text-sm flex items-center gap-1.5 transition cursor-pointer"
-              >
-                <PhoneCall className="w-4 h-4" />
-                <span>09422425629</span>
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Curated Travel Video Reels (30 Sundays editorial motion showcase) */}
+      {/* 2. Curated Travel Video Reels */}
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-10 pb-6">
         <RevealOnScroll>
           <div className="flex flex-wrap items-end justify-between gap-2 mb-5">
@@ -207,7 +289,7 @@ export default function HomePage({ onNavigate }) {
               onClick={() => onNavigate('holidays')}
               className="text-xs font-semibold text-[#0066cc] hover:underline cursor-pointer"
             >
-              View Special Tours →
+              View All Packages →
             </button>
           </div>
 
@@ -248,60 +330,257 @@ export default function HomePage({ onNavigate }) {
         </RevealOnScroll>
       </section>
 
-      {/* 3. Smooth Infinite Editorial Photo Marquee */}
-      <section className="py-6 bg-white border-y border-slate-200/70 overflow-hidden mt-4">
-        <div className="animate-marquee gap-4 px-4">
-          {[...REEL_DESTINATIONS, ...REEL_DESTINATIONS].map((item, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => onNavigate(item.tab)}
-              className="group relative w-64 sm:w-72 h-36 sm:h-40 rounded-2xl overflow-hidden shrink-0 border border-slate-200/80 shadow-xs text-left cursor-pointer"
-            >
-              <img
-                src={item.image}
-                alt={item.name}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
-              <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-bold text-slate-900">
-                {item.tag}
-              </span>
-              <span className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <ArrowUpRight className="w-4 h-4" />
-              </span>
-              <div className="absolute bottom-3 left-3.5 right-3.5 text-white">
-                <div className="text-sm font-bold tracking-tight">{item.name}</div>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Scroll-Revealed About Our Company Section */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      {/* 3. Curated Destination Plans & Real Itineraries (30 Sundays inspired) */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
         <RevealOnScroll>
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs card-lift p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7 space-y-4">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0066cc]">
-                <ShieldCheck className="w-4 h-4" />
-                About Shree Travels
+          <div className="flex flex-wrap items-end justify-between gap-2 mb-6">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0066cc]">
+                Curated Plans &amp; Transparent Pricing
               </span>
-              <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Trusted Travel &amp; Tour Agency in Kolhapur
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+                Handpicked Couple &amp; Family Itineraries
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                <strong className="text-slate-900">Shree Travels</strong> is a full-service authorized travel agency based in Rajarampuri, Kolhapur. Led by <strong className="text-slate-900">Rajkumar Teli (M. A), Manager &amp; Director</strong>, we assist families, corporate travelers, and students with seamless end-to-end travel planning.
-              </p>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                We offer authorized bookings for <strong>Flights, Domestic &amp; International Special Tours, Foreign Exchange (Forex), Visa &amp; Passport, Travel &amp; Health Insurance, Train Tickets, Hotels, Car Rentals, ST &amp; Private Bus Travels, Study Abroad, and Certificate Attestation</strong>.
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Clear split of Flights, 8+ Rated Hotels, Transfers &amp; Activities—fully customizable to your pace.
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('holidays')}
+              className="px-4 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0066cc] text-xs font-semibold transition cursor-pointer"
+            >
+              Browse All Plans →
+            </button>
+          </div>
 
-            <div className="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200/80 p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm text-slate-600">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-slate-200">
-                <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#0066cc] flex items-center justify-center shrink-0">
-                  <UserCheck className="w-4 h-4" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {CURATED_PLANS.map((plan, idx) => (
+              <div
+                key={idx}
+                onClick={() => onNavigate('holidays')}
+                className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-2xs card-lift cursor-pointer flex flex-col"
+              >
+                <div className="relative h-48 overflow-hidden bg-slate-100">
+                  <img
+                    src={plan.image}
+                    alt={plan.name}
+                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" />
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/95 text-[10px] font-bold text-slate-900">
+                    {plan.badge}
+                  </span>
+                  <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-slate-950/70 backdrop-blur-xs text-[10px] font-semibold text-white flex items-center gap-1">
+                    <Calendar className="w-3 h-3" />
+                    {plan.duration}
+                  </span>
+                  <div className="absolute bottom-3 left-4 right-4 text-white">
+                    <h3 className="text-lg font-extrabold leading-tight">{plan.name}</h3>
+                    <p className="text-[11px] text-blue-200 font-medium mt-0.5">{plan.split}</p>
+                  </div>
+                </div>
+
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <p className="text-xs text-slate-600 leading-relaxed">{plan.tagline}</p>
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] text-slate-400 uppercase block">Starting From</span>
+                      <span className="text-base font-extrabold text-slate-900">{plan.price}</span>
+                      <span className="text-[11px] text-slate-500"> / person</span>
+                    </div>
+                    <span className="px-3.5 py-1.5 rounded-lg bg-[#0066cc] text-white text-xs font-semibold flex items-center gap-1">
+                      View Itinerary <ArrowUpRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </RevealOnScroll>
+      </section>
+
+      {/* 4. Interactive FAQs Accordion (30 Sundays style) */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
+        <RevealOnScroll>
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mb-5">
+              Frequently Asked Questions
+            </h2>
+            <div className="divide-y divide-slate-200/80">
+              {FAQS.map((faq, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={idx} className="py-3.5 first:pt-0 last:pb-0">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                      className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                    >
+                      <span className="text-sm font-bold text-slate-900">{faq.q}</span>
+                      <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                        {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed pr-8">
+                        {faq.a}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </RevealOnScroll>
+      </section>
+
+      {/* 5. Custom Trip Planner & About Shree Travels (30 Sundays lead form + Kolhapur Office) */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-4 pb-12">
+        <RevealOnScroll>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Custom Trip Planner Form */}
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 sm:p-8">
+              <div className="mb-5">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0066cc]">
+                  Custom Trip Planner
+                </span>
+                <h2 className="text-xl font-extrabold text-slate-900 mt-0.5">
+                  Plan Your Customized Holiday or Group Trip
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Share your dates &amp; destination—our Kolhapur travel experts will send a personalized itinerary with transparent pricing.
+                </p>
+              </div>
+
+              {plannerSubmitted ? (
+                <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2.5">
+                  <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+                  <h3 className="text-base font-bold text-slate-900">Trip Request Received!</h3>
+                  <p className="text-xs text-slate-600">
+                    Thank you! Our team at Shree Travels (Rajarampuri, Kolhapur) will contact you shortly with custom options.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPlannerSubmitted(false)}
+                    className="px-4 py-2 rounded-lg bg-[#0066cc] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Plan Another Trip
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handlePlannerSubmit} className="space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input
+                      type="text"
+                      required
+                      placeholder="Your Name *"
+                      value={planner.name}
+                      onChange={(e) => setPlanner({ ...planner, name: e.target.value })}
+                      className="px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs font-medium focus:outline-hidden focus:border-[#0066cc]"
+                    />
+                    <input
+                      type="email"
+                      required
+                      placeholder="Email Address *"
+                      value={planner.email}
+                      onChange={(e) => setPlanner({ ...planner, email: e.target.value })}
+                      className="px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs font-medium focus:outline-hidden focus:border-[#0066cc]"
+                    />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="Mobile / WhatsApp *"
+                      value={planner.phone}
+                      onChange={(e) => setPlanner({ ...planner, phone: e.target.value })}
+                      className="px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs font-medium focus:outline-hidden focus:border-[#0066cc]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <select
+                      value={planner.destination}
+                      onChange={(e) => setPlanner({ ...planner, destination: e.target.value })}
+                      className="px-3 py-2.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white focus:outline-hidden focus:border-[#0066cc]"
+                    >
+                      {['Bali', 'Thailand', 'Vietnam', 'Maldives', 'Dubai', 'Switzerland', 'Kashmir', 'Goa', 'Kerala'].map((d) => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={planner.adults}
+                      onChange={(e) => setPlanner({ ...planner, adults: e.target.value })}
+                      className="px-3 py-2.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white focus:outline-hidden focus:border-[#0066cc]"
+                    >
+                      {['1', '2', '3', '4', '5', '6+'].map((n) => (
+                        <option key={n} value={n}>{n} Adults</option>
+                      ))}
+                    </select>
+                    <select
+                      value={planner.nights}
+                      onChange={(e) => setPlanner({ ...planner, nights: e.target.value })}
+                      className="px-3 py-2.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white focus:outline-hidden focus:border-[#0066cc]"
+                    >
+                      {['3', '4', '5', '6', '7', '8+'].map((n) => (
+                        <option key={n} value={n}>{n} Nights</option>
+                      ))}
+                    </select>
+                    <input
+                      type="date"
+                      value={planner.travelDate}
+                      onChange={(e) => setPlanner({ ...planner, travelDate: e.target.value })}
+                      className="px-3 py-2.5 rounded-lg border border-slate-200 text-xs font-medium focus:outline-hidden focus:border-[#0066cc]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      placeholder="Departure City"
+                      value={planner.departureCity}
+                      onChange={(e) => setPlanner({ ...planner, departureCity: e.target.value })}
+                      className="px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs font-medium focus:outline-hidden focus:border-[#0066cc]"
+                    />
+                    <div className="flex items-center justify-between px-3.5 py-2 rounded-lg border border-slate-200 text-xs">
+                      <span className="text-slate-600 font-medium">Flights already booked?</span>
+                      <div className="flex items-center gap-3 font-semibold">
+                        <label className="flex items-center gap-1 cursor-pointer">
+                          <input type="radio" name="flightsBooked" checked={planner.flightsBooked === 'Yes'} onChange={() => setPlanner({ ...planner, flightsBooked: 'Yes' })} />
+                          Yes
+                        </label>
+                        <label className="flex items-center gap-1 cursor-pointer">
+                          <input type="radio" name="flightsBooked" checked={planner.flightsBooked === 'No'} onChange={() => setPlanner({ ...planner, flightsBooked: 'No' })} />
+                          No
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <textarea
+                    rows={2}
+                    placeholder="Any special requests (honeymoon, vegetarian meals, visa/forex needed)..."
+                    value={planner.message}
+                    onChange={(e) => setPlanner({ ...planner, message: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs font-medium focus:outline-hidden focus:border-[#0066cc]"
+                  />
+
+                  <button
+                    type="submit"
+                    disabled={plannerSubmitting}
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#0066cc] hover:bg-[#0052a3] text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>{plannerSubmitting ? 'Sending Request...' : 'Get Custom Itinerary & Quote'}</span>
+                  </button>
+                </form>
+              )}
+            </div>
+
+            {/* Official Office Card */}
+            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 sm:p-7 space-y-4">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#0066cc] flex items-center justify-center shrink-0">
+                  <UserCheck className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="font-bold text-slate-900">Rajkumar Teli (M. A)</div>
@@ -309,25 +588,30 @@ export default function HomePage({ onNavigate }) {
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
-                <span>
-                  2019, Yashwant Park, Nr. Dattaji Park, 8th Lane,<br />
-                  Rajarampuri, Kolhapur – Pin 416008
-                </span>
+              <div className="space-y-3 text-xs sm:text-sm text-slate-600">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
+                  <span>
+                    2019, Yashwant Park, Nr. Dattaji Park, 8th Lane,<br />
+                    Rajarampuri, Kolhapur – Pin 416008
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <PhoneCall className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
+                  <span>
+                    Mobile: <strong className="text-slate-800">09422425629, 9765720890</strong><br />
+                    Tel: <strong className="text-slate-800">0231-2533099, 0231-2523499</strong>
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Mail className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
+                  <span>rajutravels09@gmail.com | rajutravelsklh39@gmail.com</span>
+                </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
-                <PhoneCall className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
-                <span>
-                  Mobile: <strong className="text-slate-800">09422425629, 9765720890</strong><br />
-                  Tel: <strong className="text-slate-800">0231-2533099, 0231-2523499</strong>
-                </span>
-              </div>
-
-              <div className="flex items-start gap-2.5">
-                <Mail className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
-                <span>rajutravels09@gmail.com | rajutravelsklh39@gmail.com</span>
+              <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Flights • Holidays • Forex • Visa • Insurance • Study Abroad • Attestation</span>
               </div>
             </div>
           </div>

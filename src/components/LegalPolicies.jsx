@@ -135,14 +135,21 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
               <div>
                 <h2 className="font-bold text-slate-900 mb-1">4. Google Sign-In &amp; Third-Party Sharing</h2>
                 <p>
-                  If you choose &ldquo;Continue with Google,&rdquo; we receive only your basic profile name and verified email address to sign you in. We never sell or rent customer data to marketers. Details are shared strictly with travel suppliers (bus operators, airlines, hotels, insurers) solely to issue your confirmed tickets.
+                  If you choose &ldquo;Continue with Google,&rdquo; we receive only your basic profile name and verified email address to sign you in. We never sell or rent customer data to marketers. Details are shared strictly with travel suppliers (bus operators, airlines, hotels, insurers, embassies) solely to issue your confirmed tickets and itineraries.
                 </p>
               </div>
 
               <div>
-                <h2 className="font-bold text-slate-900 mb-1">5. Data Access &amp; Deletion Requests</h2>
+                <h2 className="font-bold text-slate-900 mb-1">5. Cookies, Session Storage &amp; Price Transparency</h2>
                 <p>
-                  You may request correction or deletion of your account data at any time by emailing <strong>rajutravels09@gmail.com</strong> or calling <strong>09422425629</strong>.
+                  We use essential browser storage strictly to keep you signed in and display your personal booking history. Every customized tour quote provides an itemized split of Flights, Hotels, Transfers, and Activities with zero hidden agency markups.
+                </p>
+              </div>
+
+              <div>
+                <h2 className="font-bold text-slate-900 mb-1">6. Data Retention, Access &amp; Deletion Requests</h2>
+                <p>
+                  Booking records are retained only as required for travel fulfillment, refunds, and statutory accounting under Indian law. You may request correction or deletion of your account data at any time by contacting our Grievance Officer (<strong>Rajkumar Teli</strong>) at <strong>rajutravels09@gmail.com</strong> or <strong>09422425629</strong>.
                 </p>
               </div>
             </div>
