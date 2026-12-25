@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { db, recordAuditLog } from './db.js';
+import { queryGet, queryRun, recordAuditLog } from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,8 +26,8 @@ function loadDotEnv() {
 }
 loadDotEnv();
 
-export function getNotificationConfig() {
-  const row = db.prepare("SELECT value_json FROM payment_settings WHERE setting_key = 'notifications'").get();
+export async function getNotificationConfig() {
+  const row = await queryGet("SELECT value_json FROM payment_settings WHERE setting_key = 'notifications'");
   const saved = row ? JSON.parse(row.value_json) : {};
 
   return {
@@ -78,8 +78,8 @@ export function maskNotificationConfig(cfg) {
   };
 }
 
-export function saveNotificationConfig(newConfig) {
-  const existing = getNotificationConfig();
+export async function saveNotificationConfig(newConfig) {
+  const existing = await getNotificationConfig();
   const resolveSecret = (incoming, current) => {
     const val = String(incoming ?? '').trim();
     if (!val || val === SECRET_MASK || /^\u2022+$/.test(val)) return current || '';
@@ -98,11 +98,11 @@ export function saveNotificationConfig(newConfig) {
     twilioAuthToken: resolveSecret(newConfig.twilioAuthToken, existing.twilioAuthToken),
   };
   const now = new Date().toISOString();
-  db.prepare(`
+  await queryRun(`
     INSERT INTO payment_settings (setting_key, value_json, updated_at)
     VALUES ('notifications', ?, ?)
     ON CONFLICT(setting_key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at
-  `).run(JSON.stringify(cleaned), now);
+  `, [JSON.stringify(cleaned), now]);
   recordAuditLog('SuperAdmin', `Saved Email (${cleaned.smtpUser || 'unset'}) & WhatsApp (${cleaned.whatsappProvider}) config`, 'success');
   return cleaned;
 }
@@ -123,10 +123,10 @@ function createTransporter(config) {
 
 function logNotification({ bookingId, channel, recipient, subject, preview, status, errorText = '' }) {
   const id = `NTF-${Math.floor(10000 + Math.random() * 90000)}`;
-  db.prepare(`
+  queryRun(`
     INSERT INTO notification_logs (id, booking_id, channel, recipient, subject, message_preview, status, error_text, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(id, bookingId, channel, recipient, subject, preview, status, errorText, new Date().toISOString());
+  `, [id, bookingId, channel, recipient, subject, preview, status, errorText, new Date().toISOString()]).catch(() => {});
   return id;
 }
 
@@ -210,7 +210,7 @@ export function buildWhatsAppText(booking) {
 }
 
 export async function verifySmtpConnection(overrideConfig) {
-  const config = { ...getNotificationConfig(), ...(overrideConfig || {}) };
+  const config = { ...(await getNotificationConfig()), ...(overrideConfig || {}) };
   const cleanPass = String(config.smtpPass || '').replace(/\s+/g, '');
   if (!config.smtpUser || !cleanPass) {
     return {
@@ -234,7 +234,7 @@ export async function verifySmtpConnection(overrideConfig) {
 }
 
 export async function sendBookingEmail(booking, overrideConfig) {
-  const config = { ...getNotificationConfig(), ...(overrideConfig || {}) };
+  const config = { ...(await getNotificationConfig()), ...(overrideConfig || {}) };
   const recipient = booking.passenger?.email?.trim();
   const subject = `Booking Confirmed #${booking.id} — ${booking.item?.title || 'Shree Travels Ticket'}`;
 
@@ -314,7 +314,7 @@ export async function sendBookingEmail(booking, overrideConfig) {
 }
 
 export async function sendBookingWhatsApp(booking, overrideConfig) {
-  const config = { ...getNotificationConfig(), ...(overrideConfig || {}) };
+  const config = { ...(await getNotificationConfig()), ...(overrideConfig || {}) };
   const phone = formatPhoneWithCountry(booking.passenger?.phone);
   const text = buildWhatsAppText(booking);
   const waUrl = phone
@@ -475,7 +475,7 @@ export async function sendBookingWhatsApp(booking, overrideConfig) {
 }
 
 export async function sendAdminBookingEmail(booking, overrideConfig) {
-  const config = { ...getNotificationConfig(), ...(overrideConfig || {}) };
+  const config = { ...(await getNotificationConfig()), ...(overrideConfig || {}) };
   const adminRecipient = String(config.adminEmail || config.smtpUser || '').trim();
   const paymentRef = booking.paymentId ? ` | Razorpay ID: ${booking.paymentId}` : '';
   const subject = `[NEW PAID BOOKING] #${booking.id} — ₹${Number(booking.pricing?.total || 0).toLocaleString('en-IN')} (${booking.passenger?.fullName || 'Guest'})`;
@@ -573,7 +573,7 @@ export async function sendAdminBookingEmail(booking, overrideConfig) {
 }
 
 export async function sendAdminBookingWhatsApp(booking, overrideConfig) {
-  const config = { ...getNotificationConfig(), ...(overrideConfig || {}) };
+  const config = { ...(await getNotificationConfig()), ...(overrideConfig || {}) };
   const adminPhone = formatPhoneWithCountry(config.adminWhatsappNumber || config.agencyWhatsappNumber || '919822012345');
   const paymentLine = booking.paymentId ? `*Razorpay ID:* ${booking.paymentId}` : `*Mode:* ${booking.pricing?.paymentLabel || 'Online'}`;
 
@@ -693,7 +693,7 @@ export async function sendAdminBookingWhatsApp(booking, overrideConfig) {
 }
 
 export async function sendWelcomeEmail(user, isNewAccount = false) {
-  const config = getNotificationConfig();
+  const config = await getNotificationConfig();
   const recipient = String(user?.email || '').trim();
   const name = user?.name || 'Valued Traveler';
   const subject = isNewAccount
@@ -775,7 +775,7 @@ export async function sendWelcomeEmail(user, isNewAccount = false) {
 }
 
 export async function sendPasswordResetEmail(email, name, otpCode) {
-  const config = getNotificationConfig();
+  const config = await getNotificationConfig();
   const recipient = String(email || '').trim();
   const subject = `Your Shree Travels Password Reset Code: ${otpCode}`;
 
@@ -864,7 +864,7 @@ export async function sendPasswordResetEmail(email, name, otpCode) {
 }
 
 export async function sendTestEmail(toEmail, overrideConfig) {
-  const config = { ...getNotificationConfig(), ...(overrideConfig || {}) };
+  const config = { ...(await getNotificationConfig()), ...(overrideConfig || {}) };
   const sampleBooking = {
     id: `TEST-${Math.floor(1000 + Math.random() * 9000)}`,
     passenger: { fullName: 'Test Customer', email: toEmail, phone: '9822012345' },
@@ -879,7 +879,7 @@ export async function sendTestEmail(toEmail, overrideConfig) {
 }
 
 export async function sendTestWhatsApp(toPhone, overrideConfig) {
-  const config = { ...getNotificationConfig(), ...(overrideConfig || {}) };
+  const config = { ...(await getNotificationConfig()), ...(overrideConfig || {}) };
   const sampleBooking = {
     id: `WATEST-${Math.floor(1000 + Math.random() * 9000)}`,
     passenger: { fullName: 'Test Customer', email: 'test@shreetravels.com', phone: toPhone },

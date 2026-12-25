@@ -4,7 +4,17 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
-import { db, DB_FILE_PATH, recordAuditLog, formatBookingRow } from './db.js';
+import {
+  queryAll,
+  queryGet,
+  queryRun,
+  initDb,
+  isPostgres,
+  DB_ENGINE,
+  DB_FILE_PATH,
+  recordAuditLog,
+  formatBookingRow
+} from './db.js';
 import {
   getNotificationConfig,
   maskNotificationConfig,
@@ -119,8 +129,8 @@ function safePinCompare(a, b) {
 }
 
 // Public non-secret payment method toggles for Customer Checkout Modal
-app.get('/api/public/payment-methods', (req, res) => {
-  const row = db.prepare("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'").get();
+app.get('/api/public/payment-methods', async (req, res) => {
+  const row = await queryGet("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'");
   const saved = row ? JSON.parse(row.value_json) : {};
   res.json({
     razorpayEnabled: saved.razorpayEnabled ?? true,
@@ -775,7 +785,7 @@ app.get('/api/tours', (req, res) => {
 // ==========================================
 // 6. SQLITE BOOKINGS, SEAT LOCKS & COUPON VALIDATION API
 // ==========================================
-app.get('/api/bookings', (req, res) => {
+app.get('/api/bookings', async (req, res) => {
   const { department, q, email, phone } = req.query;
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
@@ -783,7 +793,6 @@ app.get('/api/bookings', (req, res) => {
 
   let rows;
   if (cleanEmail || cleanPhone) {
-    // Per-user private booking history lookup (matches user's email OR last-10-digits mobile)
     const userClauses = [];
     const params = [];
     if (cleanEmail) {
@@ -801,52 +810,52 @@ app.get('/api/bookings', (req, res) => {
       params.push(like, like, like, like);
     }
     sql += ' ORDER BY created_at DESC';
-    rows = db.prepare(sql).all(...params);
+    rows = await queryAll(sql, params);
   } else if (cleanQ) {
     const like = `%${cleanQ}%`;
-    rows = db.prepare(`
+    rows = await queryAll(`
       SELECT * FROM bookings
       WHERE id LIKE ? OR passenger_phone LIKE ? OR LOWER(passenger_email) LIKE ? OR passenger_name LIKE ? OR title LIKE ?
       ORDER BY created_at DESC
-    `).all(like, like, like.toLowerCase(), like, like);
+    `, [like, like, like.toLowerCase(), like, like]);
   } else if (department) {
-    rows = db.prepare('SELECT * FROM bookings WHERE department = ? ORDER BY created_at DESC').all(department);
+    rows = await queryAll('SELECT * FROM bookings WHERE department = ? ORDER BY created_at DESC', [department]);
   } else {
     const tokenPayload = verifyToken(getBearerToken(req));
     const isAdminHeader = req.headers['x-portal-role'] === 'admin' || req.headers['x-portal-role'] === 'superadmin';
     if (!tokenPayload && !isAdminHeader) {
       return res.status(401).json({ error: 'Sign in or provide your PNR, email, or mobile number to view bookings.' });
     }
-    rows = db.prepare('SELECT * FROM bookings ORDER BY created_at DESC').all();
+    rows = await queryAll('SELECT * FROM bookings ORDER BY created_at DESC');
   }
   res.json(rows.map(formatBookingRow));
 });
 
-// Real-time booked seat locks per vehicle & date from SQLite
-app.get('/api/seats/booked', (req, res) => {
+// Real-time booked seat locks per vehicle & date
+app.get('/api/seats/booked', async (req, res) => {
   const { date, vehicleId } = req.query;
   let rows;
   if (vehicleId && date) {
-    rows = db.prepare(`
+    rows = await queryAll(`
       SELECT sl.vehicle_id, sl.seat_no
       FROM seat_locks sl
       JOIN bookings b ON b.id = sl.booking_id
       WHERE sl.vehicle_id = ? AND sl.travel_date = ? AND b.status = 'CONFIRMED'
-    `).all(vehicleId, date);
+    `, [vehicleId, date]);
   } else if (date) {
-    rows = db.prepare(`
+    rows = await queryAll(`
       SELECT sl.vehicle_id, sl.seat_no
       FROM seat_locks sl
       JOIN bookings b ON b.id = sl.booking_id
       WHERE sl.travel_date = ? AND b.status = 'CONFIRMED'
-    `).all(date);
+    `, [date]);
   } else {
-    rows = db.prepare(`
+    rows = await queryAll(`
       SELECT sl.vehicle_id, sl.seat_no
       FROM seat_locks sl
       JOIN bookings b ON b.id = sl.booking_id
       WHERE b.status = 'CONFIRMED'
-    `).all();
+    `);
   }
 
   const bookedByVehicle = {};
@@ -859,13 +868,13 @@ app.get('/api/seats/booked', (req, res) => {
   res.json({ date: date || 'all', bookedByVehicle });
 });
 
-// Live Promo Code validation against SQLite promo_codes table
-app.post('/api/coupons/validate', (req, res) => {
+// Live Promo Code validation
+app.post('/api/coupons/validate', async (req, res) => {
   const { code = '', amount = 0 } = req.body;
   const cleanCode = code.trim().toUpperCase();
   if (!cleanCode) return res.status(400).json({ valid: false, message: 'Enter a promo code' });
 
-  const row = db.prepare('SELECT * FROM promo_codes WHERE UPPER(code) = ? AND active = 1').get(cleanCode);
+  const row = await queryGet('SELECT * FROM promo_codes WHERE UPPER(code) = ? AND active = 1', [cleanCode]);
   if (!row) {
     return res.status(404).json({ valid: false, message: `Promo code "${cleanCode}" is invalid or expired.` });
   }
@@ -911,14 +920,15 @@ app.post('/api/bookings', async (req, res) => {
   const vehicleId = payload.item.extra?.bus?.id || payload.vehicleId || '';
   const travelDate = payload.item.extra?.travelDate || payload.travelDate || '2026-11-26';
 
-  db.prepare(`
-    INSERT OR REPLACE INTO bookings (
+  await queryRun(`
+    INSERT INTO bookings (
       id, department, service_type, title, details,
       passenger_name, passenger_email, passenger_phone, passenger_age, passenger_gender,
       boarding_point, drop_point, selected_seats,
       base_price, addons_cost, total_amount, payment_mode, payment_label, emi_details_json, status, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
+    ON CONFLICT (id) DO UPDATE SET status = excluded.status, total_amount = excluded.total_amount
+  `, [
     pnr,
     dept,
     payload.item.type || 'bus',
@@ -940,23 +950,25 @@ app.post('/api/bookings', async (req, res) => {
     emiJson,
     'CONFIRMED',
     createdAt
-  );
+  ]);
 
-  // Lock seats in SQLite seat_locks so nobody can double-book the same berth/seat
+  // Lock seats in seat_locks so nobody can double-book the same berth/seat
   if (vehicleId && Array.isArray(seats) && seats.length > 0) {
-    const lockStmt = db.prepare(`
-      INSERT OR IGNORE INTO seat_locks (booking_id, vehicle_id, travel_date, seat_no, created_at)
-      VALUES (?, ?, ?, ?, ?)
-    `);
     for (const s of seats) {
-      lockStmt.run(pnr, vehicleId, travelDate, String(s), createdAt);
+      await queryRun(`
+        INSERT INTO seat_locks (booking_id, vehicle_id, travel_date, seat_no, created_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (vehicle_id, travel_date, seat_no) DO NOTHING
+      `, [pnr, vehicleId, travelDate, String(s), createdAt]);
     }
   }
 
-  // Increment promo code redemptions in SQLite if a promo code was used
+  // Increment promo code redemptions if a promo code was used
   if (payload.pricing?.promoCode) {
-    db.prepare('UPDATE promo_codes SET uses = uses + 1 WHERE UPPER(code) = ?')
-      .run(String(payload.pricing.promoCode).toUpperCase());
+    await queryRun(
+      'UPDATE promo_codes SET uses = uses + 1 WHERE UPPER(code) = ?',
+      [String(payload.pricing.promoCode).toUpperCase()]
+    );
   }
 
   recordAuditLog(
@@ -965,14 +977,14 @@ app.post('/api/bookings', async (req, res) => {
     'success'
   );
 
-  const savedRow = db.prepare('SELECT * FROM bookings WHERE id = ?').get(pnr);
+  const savedRow = await queryGet('SELECT * FROM bookings WHERE id = ?', [pnr]);
   const formattedBooking = formatBookingRow(savedRow);
   if (payload.paymentId) {
     formattedBooking.paymentId = payload.paymentId;
   }
 
   // Dispatch Customer + Admin Email & WhatsApp notifications automatically
-  const notifConfig = getNotificationConfig();
+  const notifConfig = await getNotificationConfig();
   const [emailResult, whatsappResult, adminEmailResult, adminWhatsappResult] = await Promise.all([
     payload.notifyEmail === false
       ? Promise.resolve({ channel: 'EMAIL', status: 'SKIPPED', message: 'Customer unchecked email delivery.' })
@@ -998,27 +1010,27 @@ app.post('/api/bookings', async (req, res) => {
   });
 });
 
-app.patch('/api/bookings/:id', (req, res) => {
+app.patch('/api/bookings/:id', async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
-  const existing = db.prepare('SELECT * FROM bookings WHERE id = ?').get(id);
+  const existing = await queryGet('SELECT * FROM bookings WHERE id = ?', [id]);
   if (!existing) return res.status(404).json({ error: 'Booking not found' });
 
   const nextStatus = status || (existing.status === 'CONFIRMED' ? 'CANCELLED' : 'CONFIRMED');
-  db.prepare('UPDATE bookings SET status = ? WHERE id = ?').run(nextStatus, id);
+  await queryRun('UPDATE bookings SET status = ? WHERE id = ?', [nextStatus, id]);
   if (nextStatus === 'CANCELLED') {
-    db.prepare('DELETE FROM seat_locks WHERE booking_id = ?').run(id);
+    await queryRun('DELETE FROM seat_locks WHERE booking_id = ?', [id]);
   }
   recordAuditLog('Admin', `Updated booking #${id} status to ${nextStatus}`, nextStatus === 'CANCELLED' ? 'warn' : 'success');
 
-  const updated = db.prepare('SELECT * FROM bookings WHERE id = ?').get(id);
+  const updated = await queryGet('SELECT * FROM bookings WHERE id = ?', [id]);
   res.json({ success: true, booking: formatBookingRow(updated) });
 });
 
-app.delete('/api/bookings/:id', (req, res) => {
+app.delete('/api/bookings/:id', async (req, res) => {
   const { id } = req.params;
-  db.prepare('DELETE FROM seat_locks WHERE booking_id = ?').run(id);
-  const info = db.prepare('DELETE FROM bookings WHERE id = ?').run(id);
+  await queryRun('DELETE FROM seat_locks WHERE booking_id = ?', [id]);
+  const info = await queryRun('DELETE FROM bookings WHERE id = ?', [id]);
   if (info.changes === 0) return res.status(404).json({ error: 'Booking not found' });
   recordAuditLog('Customer / Admin', `Deleted booking #${id}`, 'warn');
   res.json({ success: true, message: `Booking ${id} canceled and seats released in database.` });
@@ -1027,33 +1039,34 @@ app.delete('/api/bookings/:id', (req, res) => {
 // ==========================================
 // 7. DEPARTMENT ADMIN INVENTORY CRUD API (10 DEPARTMENTS)
 // ==========================================
-app.get('/api/admin/:dept/inventory', (req, res) => {
-  const rows = db
-    .prepare('SELECT * FROM department_inventory WHERE department = ? ORDER BY updated_at DESC')
-    .all(req.params.dept);
+app.get('/api/admin/:dept/inventory', async (req, res) => {
+  const rows = await queryAll(
+    'SELECT * FROM department_inventory WHERE department = ? ORDER BY updated_at DESC',
+    [req.params.dept]
+  );
   res.json(rows);
 });
 
-app.post('/api/admin/:dept/inventory', (req, res) => {
+app.post('/api/admin/:dept/inventory', async (req, res) => {
   const { dept } = req.params;
   const { id, name, meta = '', price = 0, capacity = 'Available', status = 'ACTIVE' } = req.body;
   if (!name) return res.status(400).json({ error: 'Item name is required' });
 
   const itemId = id || `${dept.toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
   const now = new Date().toISOString();
-  db.prepare(`
+  await queryRun(`
     INSERT INTO department_inventory (id, department, name, meta, price, capacity, status, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(itemId, dept, name, meta, Number(price), capacity, status, now);
+  `, [itemId, dept, name, meta, Number(price), capacity, status, now]);
 
   recordAuditLog(`${dept.toUpperCase()} Admin`, `Added "${name}" (₹${price}) to ${dept} inventory`, 'success');
-  const created = db.prepare('SELECT * FROM department_inventory WHERE id = ?').get(itemId);
+  const created = await queryGet('SELECT * FROM department_inventory WHERE id = ?', [itemId]);
   res.status(201).json(created);
 });
 
-app.patch('/api/admin/:dept/inventory/:id', (req, res) => {
+app.patch('/api/admin/:dept/inventory/:id', async (req, res) => {
   const { dept, id } = req.params;
-  const existing = db.prepare('SELECT * FROM department_inventory WHERE id = ? AND department = ?').get(id, dept);
+  const existing = await queryGet('SELECT * FROM department_inventory WHERE id = ? AND department = ?', [id, dept]);
   if (!existing) return res.status(404).json({ error: 'Inventory item not found' });
 
   const nextPrice = req.body.price !== undefined ? Number(req.body.price) : existing.price;
@@ -1061,19 +1074,19 @@ app.patch('/api/admin/:dept/inventory/:id', (req, res) => {
   const nextMeta = req.body.meta !== undefined ? req.body.meta : existing.meta;
   const nextCapacity = req.body.capacity !== undefined ? req.body.capacity : existing.capacity;
 
-  db.prepare(`
+  await queryRun(`
     UPDATE department_inventory
     SET price = ?, status = ?, meta = ?, capacity = ?, updated_at = ?
     WHERE id = ? AND department = ?
-  `).run(nextPrice, nextStatus, nextMeta, nextCapacity, new Date().toISOString(), id, dept);
+  `, [nextPrice, nextStatus, nextMeta, nextCapacity, new Date().toISOString(), id, dept]);
 
-  const updated = db.prepare('SELECT * FROM department_inventory WHERE id = ?').get(id);
+  const updated = await queryGet('SELECT * FROM department_inventory WHERE id = ?', [id]);
   res.json(updated);
 });
 
-app.delete('/api/admin/:dept/inventory/:id', (req, res) => {
+app.delete('/api/admin/:dept/inventory/:id', async (req, res) => {
   const { dept, id } = req.params;
-  db.prepare('DELETE FROM department_inventory WHERE id = ? AND department = ?').run(id, dept);
+  await queryRun('DELETE FROM department_inventory WHERE id = ? AND department = ?', [id, dept]);
   recordAuditLog(`${dept.toUpperCase()} Admin`, `Removed inventory item ${id}`, 'warn');
   res.json({ success: true });
 });
@@ -1081,78 +1094,78 @@ app.delete('/api/admin/:dept/inventory/:id', (req, res) => {
 // ==========================================
 // 8. CONTACT INQUIRIES CRUD API
 // ==========================================
-app.get('/api/inquiries', (req, res) => {
-  const rows = db.prepare('SELECT * FROM inquiries ORDER BY created_at DESC').all();
+app.get('/api/inquiries', async (req, res) => {
+  const rows = await queryAll('SELECT * FROM inquiries ORDER BY created_at DESC');
   res.json(rows);
 });
 
-app.post('/api/inquiries', (req, res) => {
+app.post('/api/inquiries', async (req, res) => {
   const { name, phone, email = '', category = 'General', message } = req.body;
   if (!name || !phone || !message) return res.status(400).json({ error: 'Missing required fields' });
 
   const id = `INQ-${Math.floor(10000 + Math.random() * 90000)}`;
   const now = new Date().toISOString();
-  db.prepare(`
+  await queryRun(`
     INSERT INTO inquiries (id, name, phone, email, category, message, status, created_at)
     VALUES (?, ?, ?, ?, ?, ?, 'OPEN', ?)
-  `).run(id, name, phone, email, category, message, now);
+  `, [id, name, phone, email, category, message, now]);
 
   recordAuditLog('Contact Page', `New inquiry #${id} from ${name} (${category})`, 'info');
-  const created = db.prepare('SELECT * FROM inquiries WHERE id = ?').get(id);
+  const created = await queryGet('SELECT * FROM inquiries WHERE id = ?', [id]);
   res.status(201).json(created);
 });
 
-app.patch('/api/inquiries/:id', (req, res) => {
+app.patch('/api/inquiries/:id', async (req, res) => {
   const { status = 'RESOLVED' } = req.body;
-  db.prepare('UPDATE inquiries SET status = ? WHERE id = ?').run(status, req.params.id);
+  await queryRun('UPDATE inquiries SET status = ? WHERE id = ?', [status, req.params.id]);
   res.json({ success: true });
 });
 
 // ==========================================
 // 9. SUPERADMIN GOVERNANCE & DATABASE API
 // ==========================================
-app.get('/api/superadmin/admins', (req, res) => {
-  const rows = db.prepare('SELECT * FROM admin_users ORDER BY created_at DESC').all();
+app.get('/api/superadmin/admins', async (req, res) => {
+  const rows = await queryAll('SELECT * FROM admin_users ORDER BY created_at DESC');
   res.json(rows.map(r => ({ ...r, canRefund: Boolean(r.can_refund) })));
 });
 
-app.post('/api/superadmin/admins', (req, res) => {
+app.post('/api/superadmin/admins', async (req, res) => {
   const { name, role = 'Ticketing Executive', branch = 'CBS Main Counter', phone } = req.body;
   if (!name || !phone) return res.status(400).json({ error: 'Name and phone required' });
 
   const id = `ADM-${Math.floor(10 + Math.random() * 90)}`;
   const now = new Date().toISOString();
-  db.prepare(`
+  await queryRun(`
     INSERT INTO admin_users (id, name, role, branch, phone, status, sales, can_refund, created_at)
     VALUES (?, ?, ?, ?, ?, 'ACTIVE', 0, 0, ?)
-  `).run(id, name, role, branch, phone, now);
+  `, [id, name, role, branch, phone, now]);
 
   recordAuditLog('SuperAdmin', `Provisioned admin ${name} (${branch})`, 'success');
-  const created = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(id);
+  const created = await queryGet('SELECT * FROM admin_users WHERE id = ?', [id]);
   res.status(201).json({ ...created, canRefund: Boolean(created.can_refund) });
 });
 
-app.patch('/api/superadmin/admins/:id', (req, res) => {
-  const existing = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(req.params.id);
+app.patch('/api/superadmin/admins/:id', async (req, res) => {
+  const existing = await queryGet('SELECT * FROM admin_users WHERE id = ?', [req.params.id]);
   if (!existing) return res.status(404).json({ error: 'Admin not found' });
 
   const nextStatus = req.body.status !== undefined ? req.body.status : existing.status;
   const nextRefund = req.body.canRefund !== undefined ? (req.body.canRefund ? 1 : 0) : existing.can_refund;
-  db.prepare('UPDATE admin_users SET status = ?, can_refund = ? WHERE id = ?').run(nextStatus, nextRefund, req.params.id);
+  await queryRun('UPDATE admin_users SET status = ?, can_refund = ? WHERE id = ?', [nextStatus, nextRefund, req.params.id]);
   recordAuditLog('SuperAdmin', `Updated admin ${existing.name} (${nextStatus})`, 'info');
 
-  const updated = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(req.params.id);
+  const updated = await queryGet('SELECT * FROM admin_users WHERE id = ?', [req.params.id]);
   res.json({ ...updated, canRefund: Boolean(updated.can_refund) });
 });
 
-app.delete('/api/superadmin/admins/:id', (req, res) => {
-  db.prepare('DELETE FROM admin_users WHERE id = ?').run(req.params.id);
+app.delete('/api/superadmin/admins/:id', async (req, res) => {
+  await queryRun('DELETE FROM admin_users WHERE id = ?', [req.params.id]);
   recordAuditLog('SuperAdmin', `Removed admin account ${req.params.id}`, 'warn');
   res.json({ success: true });
 });
 
-app.get('/api/superadmin/payment-settings', (req, res) => {
-  const row = db.prepare("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'").get();
+app.get('/api/superadmin/payment-settings', async (req, res) => {
+  const row = await queryGet("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'");
   const saved = row ? JSON.parse(row.value_json) : {};
   res.json({
     ...saved,
@@ -1161,8 +1174,8 @@ app.get('/api/superadmin/payment-settings', (req, res) => {
   });
 });
 
-app.put('/api/superadmin/payment-settings', (req, res) => {
-  const row = db.prepare("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'").get();
+app.put('/api/superadmin/payment-settings', async (req, res) => {
+  const row = await queryGet("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'");
   const existing = row ? JSON.parse(row.value_json) : {};
   const incomingSecret = String(req.body?.razorpayKeySecret ?? '').trim();
   const preservedSecret =
@@ -1178,11 +1191,11 @@ app.put('/api/superadmin/payment-settings', (req, res) => {
   delete merged.hasRazorpaySecret;
 
   const now = new Date().toISOString();
-  db.prepare(`
+  await queryRun(`
     INSERT INTO payment_settings (setting_key, value_json, updated_at)
     VALUES ('gateway', ?, ?)
     ON CONFLICT(setting_key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at
-  `).run(JSON.stringify(merged), now);
+  `, [JSON.stringify(merged), now]);
 
   recordAuditLog('SuperAdmin', `Updated live Payment Gateway config (UPI: ${merged.upiId})`, 'success');
   res.json({
@@ -1191,42 +1204,43 @@ app.put('/api/superadmin/payment-settings', (req, res) => {
   });
 });
 
-app.get('/api/superadmin/coupons', (req, res) => {
-  const rows = db.prepare('SELECT * FROM promo_codes ORDER BY created_at DESC').all();
+app.get('/api/superadmin/coupons', async (req, res) => {
+  const rows = await queryAll('SELECT * FROM promo_codes ORDER BY created_at DESC');
   res.json(rows.map(r => ({ ...r, active: Boolean(r.active) })));
 });
 
-app.post('/api/superadmin/coupons', (req, res) => {
+app.post('/api/superadmin/coupons', async (req, res) => {
   const { code, discount, category = 'All Services' } = req.body;
   if (!code || !discount) return res.status(400).json({ error: 'Code and discount required' });
 
   const cleanCode = code.toUpperCase().trim();
-  db.prepare(`
-    INSERT OR REPLACE INTO promo_codes (code, discount, category, active, uses, created_at)
+  await queryRun(`
+    INSERT INTO promo_codes (code, discount, category, active, uses, created_at)
     VALUES (?, ?, ?, 1, 0, ?)
-  `).run(cleanCode, discount, category, new Date().toISOString());
+    ON CONFLICT (code) DO UPDATE SET discount = excluded.discount, category = excluded.category, active = 1
+  `, [cleanCode, discount, category, new Date().toISOString()]);
 
   recordAuditLog('SuperAdmin', `Launched promo code ${cleanCode} (${discount})`, 'success');
-  const created = db.prepare('SELECT * FROM promo_codes WHERE code = ?').get(cleanCode);
+  const created = await queryGet('SELECT * FROM promo_codes WHERE code = ?', [cleanCode]);
   res.status(201).json({ ...created, active: Boolean(created.active) });
 });
 
-app.patch('/api/superadmin/coupons/:code', (req, res) => {
-  const existing = db.prepare('SELECT * FROM promo_codes WHERE code = ?').get(req.params.code);
+app.patch('/api/superadmin/coupons/:code', async (req, res) => {
+  const existing = await queryGet('SELECT * FROM promo_codes WHERE code = ?', [req.params.code]);
   if (!existing) return res.status(404).json({ error: 'Coupon not found' });
 
   const nextActive = req.body.active !== undefined ? (req.body.active ? 1 : 0) : (existing.active ? 0 : 1);
-  db.prepare('UPDATE promo_codes SET active = ? WHERE code = ?').run(nextActive, req.params.code);
+  await queryRun('UPDATE promo_codes SET active = ? WHERE code = ?', [nextActive, req.params.code]);
   res.json({ ...existing, active: Boolean(nextActive) });
 });
 
-app.get('/api/superadmin/notification-settings', (req, res) => {
-  res.json(maskNotificationConfig(getNotificationConfig()));
+app.get('/api/superadmin/notification-settings', async (req, res) => {
+  res.json(maskNotificationConfig(await getNotificationConfig()));
 });
 
-app.put('/api/superadmin/notification-settings', (req, res) => {
-  const merged = { ...getNotificationConfig(), ...req.body };
-  const cleaned = saveNotificationConfig(merged);
+app.put('/api/superadmin/notification-settings', async (req, res) => {
+  const merged = { ...(await getNotificationConfig()), ...req.body };
+  const cleaned = await saveNotificationConfig(merged);
   res.json({ success: true, settings: maskNotificationConfig(cleaned) });
 });
 
@@ -1249,31 +1263,41 @@ app.post('/api/superadmin/notifications/test-whatsapp', async (req, res) => {
   res.json(result);
 });
 
-app.get('/api/superadmin/notification-logs', (req, res) => {
-  const rows = db.prepare('SELECT * FROM notification_logs ORDER BY created_at DESC LIMIT 40').all();
+app.get('/api/superadmin/notification-logs', async (req, res) => {
+  const rows = await queryAll('SELECT * FROM notification_logs ORDER BY created_at DESC LIMIT 40');
   res.json(rows);
 });
 
-app.get('/api/superadmin/audit-logs', (req, res) => {
-  const rows = db.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 40').all();
+app.get('/api/superadmin/audit-logs', async (req, res) => {
+  const rows = await queryAll('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 40');
   res.json(rows);
 });
 
-app.get('/api/superadmin/db-overview', (req, res) => {
-  const stats = fs.existsSync(DB_FILE_PATH) ? fs.statSync(DB_FILE_PATH) : { size: 0 };
+app.get('/api/superadmin/db-overview', async (req, res) => {
+  const stats = !isPostgres && fs.existsSync(DB_FILE_PATH) ? fs.statSync(DB_FILE_PATH) : { size: 0 };
+  const [b, inv, inq, adm, ps, pc, al, nl] = await Promise.all([
+    queryGet('SELECT COUNT(*) AS c FROM bookings'),
+    queryGet('SELECT COUNT(*) AS c FROM department_inventory'),
+    queryGet('SELECT COUNT(*) AS c FROM inquiries'),
+    queryGet('SELECT COUNT(*) AS c FROM admin_users'),
+    queryGet('SELECT COUNT(*) AS c FROM payment_settings'),
+    queryGet('SELECT COUNT(*) AS c FROM promo_codes'),
+    queryGet('SELECT COUNT(*) AS c FROM audit_logs'),
+    queryGet('SELECT COUNT(*) AS c FROM notification_logs'),
+  ]);
   res.json({
-    engine: 'SQLite 3 (WAL Mode)',
-    filePath: DB_FILE_PATH,
+    engine: DB_ENGINE,
+    filePath: isPostgres ? 'Neon PostgreSQL Cloud (Singapore)' : DB_FILE_PATH,
     sizeKb: Math.round((stats.size / 1024) * 10) / 10,
     tables: {
-      bookings: db.prepare('SELECT COUNT(*) AS c FROM bookings').get().c,
-      department_inventory: db.prepare('SELECT COUNT(*) AS c FROM department_inventory').get().c,
-      inquiries: db.prepare('SELECT COUNT(*) AS c FROM inquiries').get().c,
-      admin_users: db.prepare('SELECT COUNT(*) AS c FROM admin_users').get().c,
-      payment_settings: db.prepare('SELECT COUNT(*) AS c FROM payment_settings').get().c,
-      promo_codes: db.prepare('SELECT COUNT(*) AS c FROM promo_codes').get().c,
-      audit_logs: db.prepare('SELECT COUNT(*) AS c FROM audit_logs').get().c,
-      notification_logs: db.prepare('SELECT COUNT(*) AS c FROM notification_logs').get().c,
+      bookings: Number(b?.c || 0),
+      department_inventory: Number(inv?.c || 0),
+      inquiries: Number(inq?.c || 0),
+      admin_users: Number(adm?.c || 0),
+      payment_settings: Number(ps?.c || 0),
+      promo_codes: Number(pc?.c || 0),
+      audit_logs: Number(al?.c || 0),
+      notification_logs: Number(nl?.c || 0),
     }
   });
 });
@@ -1281,8 +1305,8 @@ app.get('/api/superadmin/db-overview', (req, res) => {
 // ==========================================
 // 10. RAZORPAY PAYMENT GATEWAY & DUAL ALERTS
 // ==========================================
-function getRazorpayConfig() {
-  const row = db.prepare("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'").get();
+async function getRazorpayConfig() {
+  const row = await queryGet("SELECT value_json FROM payment_settings WHERE setting_key = 'gateway'");
   const saved = row ? JSON.parse(row.value_json) : {};
   const keyId = String(saved.razorpayKeyId || process.env.RAZORPAY_KEY_ID || '').trim();
   const keySecret = String(saved.razorpayKeySecret || process.env.RAZORPAY_KEY_SECRET || '').trim();
@@ -1296,8 +1320,8 @@ function getRazorpayConfig() {
   };
 }
 
-app.get('/api/payments/razorpay/config', (req, res) => {
-  const cfg = getRazorpayConfig();
+app.get('/api/payments/razorpay/config', async (req, res) => {
+  const cfg = await getRazorpayConfig();
   res.json({
     keyId: cfg.isConfigured ? cfg.keyId : '',
     isConfigured: cfg.isConfigured,
@@ -1314,7 +1338,7 @@ app.post('/api/payments/razorpay/create-order', async (req, res) => {
   }
 
   const amountPaise = Math.round(amountInRupees * 100);
-  const cfg = getRazorpayConfig();
+  const cfg = await getRazorpayConfig();
 
   if (cfg.isConfigured) {
     try {
@@ -1372,7 +1396,7 @@ app.post('/api/payments/razorpay/verify', async (req, res) => {
     return res.status(400).json({ error: 'Invalid booking payload' });
   }
 
-  const cfg = getRazorpayConfig();
+  const cfg = await getRazorpayConfig();
 
   // Verify HMAC-SHA256 signature for real Razorpay payments
   if (mode === 'live_razorpay' || (cfg.isConfigured && razorpay_signature && !String(razorpay_order_id || '').startsWith('order_test_'))) {
@@ -1400,10 +1424,11 @@ app.post('/api/payments/razorpay/verify', async (req, res) => {
   const travelDate = bookingPayload.item.extra?.travelDate || createdAt.slice(0, 10);
 
   if (vehicleId && Array.isArray(seats) && seats.length > 0) {
-    const existingLocks = db
-      .prepare('SELECT seat_no FROM seat_locks WHERE vehicle_id = ? AND travel_date = ?')
-      .all(vehicleId, travelDate)
-      .map(r => r.seat_no);
+    const existingLockRows = await queryAll(
+      'SELECT seat_no FROM seat_locks WHERE vehicle_id = ? AND travel_date = ?',
+      [vehicleId, travelDate]
+    );
+    const existingLocks = existingLockRows.map(r => r.seat_no);
     const conflict = seats.find(s => existingLocks.includes(String(s)));
     if (conflict) {
       return res.status(409).json({
@@ -1417,14 +1442,14 @@ app.post('/api/payments/razorpay/verify', async (req, res) => {
   const addonsCost = Number(bookingPayload.pricing?.addons ?? 0);
   const paymentLabel = `Razorpay Verified (${paymentId})`;
 
-  db.prepare(`
+  await queryRun(`
     INSERT INTO bookings (
       id, department, service_type, title, details,
       passenger_name, passenger_email, passenger_phone, passenger_age, passenger_gender,
       boarding_point, drop_point, selected_seats,
       base_price, addons_cost, total_amount, payment_mode, payment_label, emi_details_json, status, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
+  `, [
     pnr,
     dept,
     bookingPayload.item.type || 'bus',
@@ -1446,21 +1471,23 @@ app.post('/api/payments/razorpay/verify', async (req, res) => {
     null,
     'CONFIRMED',
     createdAt
-  );
+  ]);
 
   if (vehicleId && Array.isArray(seats) && seats.length > 0) {
-    const lockStmt = db.prepare(`
-      INSERT OR IGNORE INTO seat_locks (booking_id, vehicle_id, travel_date, seat_no, created_at)
-      VALUES (?, ?, ?, ?, ?)
-    `);
     for (const s of seats) {
-      lockStmt.run(pnr, vehicleId, travelDate, String(s), createdAt);
+      await queryRun(`
+        INSERT INTO seat_locks (booking_id, vehicle_id, travel_date, seat_no, created_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (vehicle_id, travel_date, seat_no) DO NOTHING
+      `, [pnr, vehicleId, travelDate, String(s), createdAt]);
     }
   }
 
   if (bookingPayload.pricing?.promoCode) {
-    db.prepare('UPDATE promo_codes SET uses = uses + 1 WHERE UPPER(code) = ?')
-      .run(String(bookingPayload.pricing.promoCode).toUpperCase());
+    await queryRun(
+      'UPDATE promo_codes SET uses = uses + 1 WHERE UPPER(code) = ?',
+      [String(bookingPayload.pricing.promoCode).toUpperCase()]
+    );
   }
 
   recordAuditLog(
@@ -1469,12 +1496,12 @@ app.post('/api/payments/razorpay/verify', async (req, res) => {
     'success'
   );
 
-  const savedRow = db.prepare('SELECT * FROM bookings WHERE id = ?').get(pnr);
+  const savedRow = await queryGet('SELECT * FROM bookings WHERE id = ?', [pnr]);
   const formattedBooking = formatBookingRow(savedRow);
   formattedBooking.paymentId = paymentId;
 
   // Automatically notify BOTH User AND Admin via Email & WhatsApp on successful Razorpay payment
-  const notifConfig = getNotificationConfig();
+  const notifConfig = await getNotificationConfig();
   const [emailResult, whatsappResult, adminEmailResult, adminWhatsappResult] = await Promise.all([
     bookingPayload.notifyEmail === false
       ? Promise.resolve({ channel: 'EMAIL', status: 'SKIPPED', message: 'Customer skipped email.' })
@@ -1528,8 +1555,8 @@ function sanitizeCustomer(row) {
   };
 }
 
-app.get('/api/auth/config', (req, res) => {
-  const cfg = getRazorpayConfig();
+app.get('/api/auth/config', async (req, res) => {
+  const cfg = await getRazorpayConfig();
   res.json({
     googleClientId: cfg.googleClientId || '',
     googleConfigured: Boolean(cfg.googleClientId)
@@ -1543,7 +1570,7 @@ app.post('/api/auth/register', strictAuthLimiter, async (req, res) => {
     return res.status(400).json({ error: 'Name, valid email, and password (min 6 chars) are required.' });
   }
 
-  const existing = db.prepare('SELECT id FROM customer_users WHERE email = ?').get(cleanEmail);
+  const existing = await queryGet('SELECT id FROM customer_users WHERE email = ?', [cleanEmail]);
   if (existing) {
     return res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
   }
@@ -1552,13 +1579,13 @@ app.post('/api/auth/register', strictAuthLimiter, async (req, res) => {
   const passwordHash = hashPassword(password);
   const now = new Date().toISOString();
 
-  db.prepare(`
+  await queryRun(`
     INSERT INTO customer_users (id, name, email, phone, password_hash, auth_provider, created_at)
     VALUES (?, ?, ?, ?, ?, 'email', ?)
-  `).run(id, name.trim(), cleanEmail, String(phone).trim(), passwordHash, now);
+  `, [id, name.trim(), cleanEmail, String(phone).trim(), passwordHash, now]);
 
   recordAuditLog('Customer Auth', `New customer registered: ${cleanEmail}`, 'info');
-  const created = db.prepare('SELECT * FROM customer_users WHERE id = ?').get(id);
+  const created = await queryGet('SELECT * FROM customer_users WHERE id = ?', [id]);
   const userObj = sanitizeCustomer(created);
   const welcomeEmail = await sendWelcomeEmail(userObj, true);
   res.status(201).json({ success: true, user: userObj, welcomeEmail });
@@ -1571,7 +1598,7 @@ app.post('/api/auth/login', strictAuthLimiter, async (req, res) => {
     return res.status(400).json({ error: 'Email and password are required.' });
   }
 
-  const user = db.prepare('SELECT * FROM customer_users WHERE email = ?').get(cleanEmail);
+  const user = await queryGet('SELECT * FROM customer_users WHERE email = ?', [cleanEmail]);
   if (!user) {
     return res.status(401).json({ error: 'Invalid email or password.' });
   }
@@ -1589,7 +1616,7 @@ app.post('/api/auth/login', strictAuthLimiter, async (req, res) => {
 
 app.post('/api/auth/google', strictAuthLimiter, async (req, res) => {
   const { credential, email, name, avatarUrl = '', googleSub = '' } = req.body;
-  const rzpCfg = getRazorpayConfig();
+  const rzpCfg = await getRazorpayConfig();
   let resolvedEmail = String(email || '').trim().toLowerCase();
   let resolvedName = String(name || '').trim();
   let resolvedAvatar = avatarUrl;
@@ -1642,11 +1669,13 @@ app.post('/api/auth/google', strictAuthLimiter, async (req, res) => {
     resolvedName = resolvedEmail.split('@')[0];
   }
 
-  const existing = db.prepare('SELECT * FROM customer_users WHERE email = ?').get(resolvedEmail);
+  const existing = await queryGet('SELECT * FROM customer_users WHERE email = ?', [resolvedEmail]);
   if (existing) {
-    db.prepare('UPDATE customer_users SET name = ?, avatar_url = ?, google_sub = ? WHERE id = ?')
-      .run(resolvedName, resolvedAvatar || existing.avatar_url, resolvedSub || existing.google_sub, existing.id);
-    const updated = db.prepare('SELECT * FROM customer_users WHERE id = ?').get(existing.id);
+    await queryRun(
+      'UPDATE customer_users SET name = ?, avatar_url = ?, google_sub = ? WHERE id = ?',
+      [resolvedName, resolvedAvatar || existing.avatar_url, resolvedSub || existing.google_sub, existing.id]
+    );
+    const updated = await queryGet('SELECT * FROM customer_users WHERE id = ?', [existing.id]);
     const userObj = sanitizeCustomer(updated);
     const welcomeEmail = await sendWelcomeEmail(userObj, false);
     return res.json({ success: true, user: userObj, welcomeEmail });
@@ -1654,13 +1683,13 @@ app.post('/api/auth/google', strictAuthLimiter, async (req, res) => {
 
   const id = `USR-${Math.floor(100000 + Math.random() * 900000)}`;
   const now = new Date().toISOString();
-  db.prepare(`
+  await queryRun(`
     INSERT INTO customer_users (id, name, email, phone, password_hash, auth_provider, google_sub, avatar_url, created_at)
     VALUES (?, ?, ?, '', '', 'google', ?, ?, ?)
-  `).run(id, resolvedName, resolvedEmail, resolvedSub, resolvedAvatar, now);
+  `, [id, resolvedName, resolvedEmail, resolvedSub, resolvedAvatar, now]);
 
   recordAuditLog('Google Auth', `Customer signed in with Google: ${resolvedEmail}`, 'success');
-  const created = db.prepare('SELECT * FROM customer_users WHERE id = ?').get(id);
+  const created = await queryGet('SELECT * FROM customer_users WHERE id = ?', [id]);
   const userObj = sanitizeCustomer(created);
   const welcomeEmail = await sendWelcomeEmail(userObj, true);
   res.status(201).json({ success: true, user: userObj, welcomeEmail });
@@ -1672,7 +1701,7 @@ app.post('/api/auth/forgot-password', strictAuthLimiter, async (req, res) => {
     return res.status(400).json({ error: 'Please enter a valid email address.' });
   }
 
-  const user = db.prepare('SELECT * FROM customer_users WHERE email = ?').get(cleanEmail);
+  const user = await queryGet('SELECT * FROM customer_users WHERE email = ?', [cleanEmail]);
   if (!user) {
     return res.status(404).json({ error: 'No account found with this email address. Please create an account first.' });
   }
@@ -1681,11 +1710,11 @@ app.post('/api/auth/forgot-password', strictAuthLimiter, async (req, res) => {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 15 * 60 * 1000).toISOString();
 
-  db.prepare('UPDATE password_resets SET used = 1 WHERE email = ? AND used = 0').run(cleanEmail);
-  db.prepare(`
+  await queryRun('UPDATE password_resets SET used = 1 WHERE email = ? AND used = 0', [cleanEmail]);
+  await queryRun(`
     INSERT INTO password_resets (email, otp_code, expires_at, used, created_at)
     VALUES (?, ?, ?, 0, ?)
-  `).run(cleanEmail, otpCode, expiresAt, now.toISOString());
+  `, [cleanEmail, otpCode, expiresAt, now.toISOString()]);
 
   const emailResult = await sendPasswordResetEmail(cleanEmail, user.name, otpCode);
   recordAuditLog('Password Reset', `Reset code requested for ${cleanEmail} (${emailResult.status})`, 'info');
@@ -1697,7 +1726,7 @@ app.post('/api/auth/forgot-password', strictAuthLimiter, async (req, res) => {
   });
 });
 
-app.post('/api/auth/reset-password', strictAuthLimiter, (req, res) => {
+app.post('/api/auth/reset-password', strictAuthLimiter, async (req, res) => {
   const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
   const otpCode = String(req.body?.otpCode || '').trim();
   const newPassword = String(req.body?.newPassword || '');
@@ -1706,9 +1735,10 @@ app.post('/api/auth/reset-password', strictAuthLimiter, (req, res) => {
     return res.status(400).json({ error: 'Email, 6-digit verification code, and new password (min 6 chars) are required.' });
   }
 
-  const resetRow = db
-    .prepare('SELECT * FROM password_resets WHERE email = ? AND otp_code = ? AND used = 0 ORDER BY id DESC LIMIT 1')
-    .get(cleanEmail, otpCode);
+  const resetRow = await queryGet(
+    'SELECT * FROM password_resets WHERE email = ? AND otp_code = ? AND used = 0 ORDER BY id DESC LIMIT 1',
+    [cleanEmail, otpCode]
+  );
 
   if (!resetRow) {
     return res.status(400).json({ error: 'Invalid or already used verification code.' });
@@ -1718,8 +1748,8 @@ app.post('/api/auth/reset-password', strictAuthLimiter, (req, res) => {
   }
 
   const newHash = hashPassword(newPassword);
-  db.prepare('UPDATE customer_users SET password_hash = ? WHERE email = ?').run(newHash, cleanEmail);
-  db.prepare('UPDATE password_resets SET used = 1 WHERE id = ?').run(resetRow.id);
+  await queryRun('UPDATE customer_users SET password_hash = ? WHERE email = ?', [newHash, cleanEmail]);
+  await queryRun('UPDATE password_resets SET used = 1 WHERE id = ?', [resetRow.id]);
   recordAuditLog('Password Reset', `Password successfully reset for ${cleanEmail}`, 'success');
 
   res.json({
@@ -1756,12 +1786,14 @@ app.post('/api/emi/calculate', (req, res) => {
   });
 });
 
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  const bCount = await queryGet('SELECT COUNT(*) AS c FROM bookings');
   res.json({
     status: 'ok',
-    database: 'SQLite Connected',
-    dbPath: DB_FILE_PATH,
-    bookingsCount: db.prepare('SELECT COUNT(*) AS c FROM bookings').get().c,
+    database: `${DB_ENGINE} Connected`,
+    engine: DB_ENGINE,
+    dbPath: isPostgres ? 'Neon PostgreSQL Cloud' : DB_FILE_PATH,
+    bookingsCount: Number(bCount?.c || 0),
     serverTime: new Date().toISOString()
   });
 });
@@ -1777,7 +1809,14 @@ if (fs.existsSync(path.join(distDir, 'index.html'))) {
   });
 }
 
-app.listen(PORT, () => {
-  console.log(`🚀 Shree Travels Backend API + SQLite DB running on http://localhost:${PORT}`);
-  console.log(`🗄️  SQLite Database File: ${DB_FILE_PATH}`);
-});
+initDb()
+  .then(() => {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`🚀 Shree Travels Backend API running on http://0.0.0.0:${PORT}`);
+      console.log(`🗄️  Database Engine: ${DB_ENGINE}`);
+    });
+  })
+  .catch((err) => {
+    console.error('❌ Database initialization failed:', err.message);
+    process.exit(1);
+  });
