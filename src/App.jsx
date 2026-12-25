@@ -13,6 +13,7 @@ import InsurancePlans from './components/InsurancePlans';
 import CityTours from './components/CityTours';
 import ForexServices from './components/ForexServices';
 import HomePage from './components/HomePage';
+import LegalPolicies from './components/LegalPolicies';
 import EmiHub from './components/EmiHub';
 import AboutCompany from './components/AboutCompany';
 import ContactPage from './components/ContactPage';
@@ -101,9 +102,21 @@ function detectPortalState() {
   return { mode: 'public', dept: 'bus' };
 }
 
+function detectInitialTab() {
+  if (typeof window === 'undefined') return { tab: 'landing', legal: 'terms' };
+  const p = (window.location.pathname || '').toLowerCase();
+  if (p.includes('/privacy')) return { tab: 'legal', legal: 'privacy' };
+  if (p.includes('/refund') || p.includes('/cancellation')) return { tab: 'legal', legal: 'refund' };
+  if (p.includes('/shipping') || p.includes('/delivery')) return { tab: 'legal', legal: 'delivery' };
+  if (p.includes('/terms')) return { tab: 'legal', legal: 'terms' };
+  return { tab: 'landing', legal: 'terms' };
+}
+
 export default function App() {
+  const initialRoute = detectInitialTab();
   const [portalState, setPortalState] = useState(detectPortalState);
-  const [activeTab, setActiveTab] = useState('landing');
+  const [activeTab, setActiveTab] = useState(initialRoute.tab);
+  const [legalSection, setLegalSection] = useState(initialRoute.legal);
   const [currentBookingItem, setCurrentBookingItem] = useState(null);
   const [isMyBookingsOpen, setIsMyBookingsOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -236,19 +249,21 @@ export default function App() {
         </main>
       ) : (
         <>
-          <EaseMyTripHeroWidget
-            activeTab={activeTab}
-            fromCity={fromCity}
-            toCity={toCity}
-            travelDate={travelDate}
-            onSwap={handleSwapCities}
-            onFromChange={(val) => setFromCity(val)}
-            onToChange={(val) => setToCity(val)}
-            onDateChange={(val) => setTravelDate(val)}
-            onHotelCityChange={(city) => setHotelCityFilter(city)}
-            onInsuranceTypeChange={(type) => setInsuranceCategory(type)}
-            onSearch={handleSearchSubmit}
-          />
+          {activeTab !== 'legal' && (
+            <EaseMyTripHeroWidget
+              activeTab={activeTab}
+              fromCity={fromCity}
+              toCity={toCity}
+              travelDate={travelDate}
+              onSwap={handleSwapCities}
+              onFromChange={(val) => setFromCity(val)}
+              onToChange={(val) => setToCity(val)}
+              onDateChange={(val) => setTravelDate(val)}
+              onHotelCityChange={(city) => setHotelCityFilter(city)}
+              onInsuranceTypeChange={(type) => setInsuranceCategory(type)}
+              onSearch={handleSearchSubmit}
+            />
+          )}
 
           <main key={activeTab} ref={resultsRef} className="flex-1 max-w-[1280px] mx-auto w-full px-4 sm:px-6 pt-6 pb-12 sm:pb-16 scroll-mt-24 animate-tab-enter">
         {activeTab === 'buses' && (
@@ -313,12 +328,53 @@ export default function App() {
 
         {activeTab === 'contact' && <ContactPage />}
 
+        {activeTab === 'legal' && (
+          <LegalPolicies
+            initialSection={legalSection}
+            onSectionChange={(sec) => setLegalSection(sec)}
+          />
+        )}
+
         {activeTab === 'home' && (
           <AboutCompany onNavigate={(tab) => handleTabChange(tab)} />
         )}
           </main>
         </>
       )}
+
+      {/* Slim Single-Line Legal Policy Bar (Required for Razorpay & Google OAuth) */}
+      <div className="bg-white border-t border-slate-200/80 py-3 px-4 sm:px-6 text-[11px] text-slate-500">
+        <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span>© {new Date().getFullYear()} Shree Travels • Rajarampuri, Kolhapur</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-medium">
+            {[
+              { id: 'terms', label: 'Terms & Conditions' },
+              { id: 'privacy', label: 'Privacy Policy' },
+              { id: 'refund', label: 'Cancellation & Refund Policy' },
+              { id: 'delivery', label: 'Service Delivery' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setLegalSection(item.id);
+                  handleTabChange('legal');
+                }}
+                className="hover:text-[#0066cc] transition cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => handleTabChange('contact')}
+              className="hover:text-[#0066cc] transition cursor-pointer"
+            >
+              Contact Us
+            </button>
+          </div>
+        </div>
+      </div>
 
       <EvaChatWidget />
 
