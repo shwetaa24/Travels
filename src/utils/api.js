@@ -1,6 +1,9 @@
 // Dynamic API base URL: automatically uses localhost:5000 on PC
 // or the host LAN IP (e.g. http://192.168.1.37:5000) when opened from a phone!
 export function getApiBase() {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) {
+    return String(import.meta.env.VITE_API_URL).replace(/\/+$/, '');
+  }
   if (typeof window === 'undefined') return 'http://localhost:5000';
   if (window.location.protocol === 'file:') return 'http://localhost:5000';
   // Same-origin when served directly by Docker / Node Express or behind HTTPS reverse proxy
