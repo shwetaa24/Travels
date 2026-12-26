@@ -10,7 +10,7 @@ export default function EvaChatWidget({ externalOpenTrigger }) {
   );
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [messages, setMessages] = useState([
-    { from: 'eva', text: 'Namaskar! I am EVA, your Shree Travels Agency assistant at CBS Kolhapur. Ask me about Konduskar, VRL, Sanjay, Travel Insurance, or 0% EMI!' }
+    { from: 'eva', text: 'Namaskar! I am EVA, your Skip Holidays assistant at CBS Kolhapur. Ask me about Konduskar, VRL, Sanjay, Travel Insurance, or 0% EMI!' }
   ]);
   const [inputText, setInputText] = useState('');
 
@@ -38,15 +38,15 @@ export default function EvaChatWidget({ externalOpenTrigger }) {
     setIsChatExpanded(true);
 
     setTimeout(() => {
-      let reply = 'You can book Konduskar, VRL, Sanjay, Paulo, MSRTC buses and instant Travel Insurance directly through Shree Travels Agency at CBS Kolhapur!';
+      let reply = 'You can book Konduskar, VRL, Sanjay, Paulo, MSRTC buses and instant Travel Insurance directly through Skip Holidays at CBS Kolhapur!';
       const q = query.toLowerCase();
 
       if (q.includes('pune') || q.includes('timing')) {
         reply = 'We have daily CBS Kolhapur → Pune departures: MSRTC Shivneri (07:30 AM, ₹550), Sanjay Travels (09:00 PM, ₹650), Konduskar Volvo (10:30 PM, ₹850), and VRL Travels (11:15 PM, ₹900)!';
       } else if (q.includes('insur') || q.includes('medical') || q.includes('cover')) {
-        reply = 'Shree Travels offers instant Travel Insurance starting at ₹49 for Domestic Bus/Flight trips (₹5 Lakh cover) and Worldwide Cashless Medical Insurance up to $500,000. Tap the "Insurance" tab to calculate your policy!';
+        reply = 'Skip Holidays offers instant Travel Insurance starting at ₹49 for Domestic Bus/Flight trips (₹5 Lakh cover) and Worldwide Cashless Medical Insurance up to $500,000. Tap the "Insurance" tab to calculate your policy!';
       } else if (q.includes('cbs') || q.includes('office') || q.includes('address')) {
-        reply = 'Shree Travels Agency counter is at Shop No. 4 & 5, Mahalaxmi Chambers, opposite Central Bus Stand (CBS), Station Road, Kolhapur. Call 0231-2651234!';
+        reply = 'Skip Holidays counter is at Shop No. 4 & 5, Mahalaxmi Chambers, opposite Central Bus Stand (CBS), Station Road, Kolhapur. Call 0231-2651234!';
       } else if (q.includes('emi') || q.includes('cost')) {
         reply = 'We offer 0% No-Cost EMI on HDFC, ICICI, SBI, Axis Bank, and Bajaj Finserv EMI Card across 3, 6, or 12 months with zero interest!';
       } else if (q.includes('ambabai') || q.includes('temple') || q.includes('darshan')) {
@@ -133,7 +133,7 @@ export default function EvaChatWidget({ externalOpenTrigger }) {
               <div>
                 <h4 className="font-extrabold text-sm leading-tight">EVA Travel AI</h4>
                 <span className="text-[10px] text-emerald-300 font-bold flex items-center gap-1">
-                  ● Online • Shree Travels Agency
+                  ● Online • Skip Holidays
                 </span>
               </div>
             </div>

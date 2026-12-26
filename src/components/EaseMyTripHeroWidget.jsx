@@ -120,7 +120,7 @@ export default function EaseMyTripHeroWidget({
                     {fromCity || 'Kolhapur (CBS)'}
                   </div>
                   <p className="text-xs text-slate-500 truncate mt-0.5">
-                    {activeTab === 'travels' ? 'Shree Travels Counter, CBS' : 'MSRTC Central Bus Stand'}
+                    {activeTab === 'travels' ? 'Skip Holidays Counter, CBS' : 'MSRTC Central Bus Stand'}
                   </p>
                 </div>
 

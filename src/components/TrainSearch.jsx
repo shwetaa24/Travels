@@ -134,7 +134,7 @@ export default function TrainSearch({ onSelectTrain, hideTopSearch = false }) {
               onChange={(e) => setJourneyDate(e.target.value)}
               className="w-full bg-transparent font-bold text-slate-800 text-sm focus:outline-hidden"
             />
-            <p className="text-xs text-emerald-600 font-semibold mt-0.5">Free Cancellation with Shree Travels Guarantee</p>
+            <p className="text-xs text-emerald-600 font-semibold mt-0.5">Free Cancellation with Skip Holidays Guarantee</p>
           </div>
         </div>
       </div>

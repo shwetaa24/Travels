@@ -51,7 +51,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
           <>
             <div className="border-b border-slate-100 pb-4">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Terms &amp; Conditions</h1>
-              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Shree Travels (Rajarampuri, Kolhapur)</p>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
             </div>
 
             <div className="space-y-4">
@@ -65,7 +65,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
               <div>
                 <h2 className="font-bold text-slate-900 mb-1">2. Role as Authorized Travel Agency</h2>
                 <p>
-                  Shree Travels operates as an authorized multi-service travel booking agency in Kolhapur. Tickets, accommodations, insurance policies, and tour itineraries are fulfilled in coordination with respective operators, airlines, railways, hotels, insurers, and embassies, whose carrier terms also apply.
+                  Skip Holidays operates as an authorized multi-service travel booking agency in Kolhapur. Tickets, accommodations, insurance policies, and tour itineraries are fulfilled in coordination with respective operators, airlines, railways, hotels, insurers, and embassies, whose carrier terms also apply.
                 </p>
               </div>
 
@@ -104,7 +104,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
           <>
             <div className="border-b border-slate-100 pb-4">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Privacy Policy</h1>
-              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Shree Travels (Rajarampuri, Kolhapur)</p>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
             </div>
 
             <div className="space-y-4">
@@ -160,7 +160,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
           <>
             <div className="border-b border-slate-100 pb-4">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Cancellation &amp; Refund Policy</h1>
-              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Shree Travels (Rajarampuri, Kolhapur)</p>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
             </div>
 
             <div className="space-y-4">
@@ -208,14 +208,14 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
           <>
             <div className="border-b border-slate-100 pb-4">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">E-Ticket &amp; Service Delivery Policy</h1>
-              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Shree Travels (Rajarampuri, Kolhapur)</p>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
             </div>
 
             <div className="space-y-4">
               <div>
                 <h2 className="font-bold text-slate-900 mb-1">1. Instant Digital Delivery</h2>
                 <p>
-                  Shree Travels provides digital travel booking services (no physical shipping required for tickets). Immediately upon successful payment confirmation, your official E-Ticket, PNR, and Boarding Pass are delivered electronically to your registered <strong>Email Address</strong> and <strong>WhatsApp</strong>, and remain accessible inside <strong>My Bookings</strong>.
+                  Skip Holidays provides digital travel booking services (no physical shipping required for tickets). Immediately upon successful payment confirmation, your official E-Ticket, PNR, and Boarding Pass are delivered electronically to your registered <strong>Email Address</strong> and <strong>WhatsApp</strong>, and remain accessible inside <strong>My Bookings</strong>.
                 </p>
               </div>
 
@@ -238,7 +238,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
 
         {/* Official Grievance & Contact Block */}
         <div className="pt-5 border-t border-slate-100 bg-slate-50 rounded-xl p-4 sm:p-5 text-xs space-y-1.5">
-          <div className="font-bold text-slate-900">Grievance &amp; Support Contact — Shree Travels</div>
+          <div className="font-bold text-slate-900">Grievance &amp; Support Contact — Skip Holidays</div>
           <div className="flex items-start gap-2 text-slate-600">
             <MapPin className="w-3.5 h-3.5 text-[#0066cc] shrink-0 mt-0.5" />
             <span>Rajkumar Teli (M. A), Manager &amp; Director — 2019, Yashwant Park, Nr. Dattaji Park, 8th Lane, Rajarampuri, Kolhapur – 416008</span>

@@ -38,7 +38,7 @@ export async function getNotificationConfig() {
     smtpUser: saved.smtpUser || process.env.SMTP_USER || '',
     smtpPass: saved.smtpPass || process.env.SMTP_PASS || '',
     fromEmail: saved.fromEmail || process.env.SMTP_FROM_EMAIL || 'rajutravels09@gmail.com',
-    fromName: saved.fromName || process.env.SMTP_FROM_NAME || 'Shree Travels Agency Kolhapur',
+    fromName: saved.fromName || process.env.SMTP_FROM_NAME || 'Skip Holidays Kolhapur',
     adminEmail: saved.adminEmail || process.env.ADMIN_ALERT_EMAIL || saved.smtpUser || 'rajutravels09@gmail.com',
     adminWhatsappNumber: saved.adminWhatsappNumber || process.env.ADMIN_ALERT_WHATSAPP || saved.agencyWhatsappNumber || process.env.AGENCY_WHATSAPP_NUMBER || '919422425629',
     notifyAdminOnPayment: saved.notifyAdminOnPayment ?? true,
@@ -146,7 +146,7 @@ export function buildTicketHtml(booking) {
   <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 24px; border-radius: 16px;">
     <div style="background: linear-gradient(135deg, #0066cc, #1e3a8a); color: #ffffff; padding: 24px; border-radius: 14px 14px 0 0;">
       <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.85;">Official E-Ticket & Boarding Pass</div>
-      <h1 style="margin: 6px 0 0; font-size: 24px; font-weight: 900;">Shree Travels Agency, Kolhapur</h1>
+      <h1 style="margin: 6px 0 0; font-size: 24px; font-weight: 900;">Skip Holidays, Kolhapur</h1>
       <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.9;">2019, Yashwant Park, Nr. Dattaji Park, 8th Lane, Rajarampuri, Kolhapur – 416008</p>
     </div>
 
@@ -187,7 +187,7 @@ export function buildTicketHtml(booking) {
       </table>
 
       <div style="margin-top: 20px; padding: 12px 16px; background: #f1f5f9; border-radius: 10px; font-size: 12px; color: #475569;">
-        <strong>Shree Travels Support:</strong> 0231-2533099 / 0231-2523499 | Mobile: 09422425629, 9765720890<br/>
+        <strong>Skip Holidays Support:</strong> 0231-2533099 / 0231-2523499 | Mobile: 09422425629, 9765720890<br/>
         Email: rajutravels09@gmail.com | Please carry a valid Govt Photo ID during boarding.
       </div>
     </div>
@@ -196,7 +196,7 @@ export function buildTicketHtml(booking) {
 
 export function buildWhatsAppText(booking) {
   return [
-    `✅ *Shree Travels Agency — Booking Confirmed!*`,
+    `✅ *Skip Holidays — Booking Confirmed!*`,
     `*PNR:* #${booking.id}`,
     `*Passenger:* ${booking.passenger?.fullName} (${booking.passenger?.phone})`,
     `*Service:* ${booking.item?.title}`,
@@ -236,7 +236,7 @@ export async function verifySmtpConnection(overrideConfig) {
 export async function sendBookingEmail(booking, overrideConfig) {
   const config = { ...(await getNotificationConfig()), ...(overrideConfig || {}) };
   const recipient = booking.passenger?.email?.trim();
-  const subject = `Booking Confirmed #${booking.id} — ${booking.item?.title || 'Shree Travels Ticket'}`;
+  const subject = `Booking Confirmed #${booking.id} — ${booking.item?.title || 'Skip Holidays Ticket'}`;
 
   if (!config.emailEnabled) {
     return { channel: 'EMAIL', status: 'DISABLED', message: 'Email notifications are turned OFF.' };
@@ -271,7 +271,7 @@ export async function sendBookingEmail(booking, overrideConfig) {
     const transporter = createTransporter(config);
     const senderAddr = String(config.fromEmail || config.smtpUser).trim();
     const info = await transporter.sendMail({
-      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${senderAddr}>`,
+      from: `"${config.fromName || 'Skip Holidays Kolhapur'}" <${senderAddr}>`,
       to: recipient,
       replyTo: senderAddr,
       subject,
@@ -494,7 +494,7 @@ export async function sendAdminBookingEmail(booking, overrideConfig) {
   const html = `
   <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 20px; border-radius: 14px;">
     <div style="background: #0f172a; color: #ffffff; padding: 18px 22px; border-radius: 12px 12px 0 0;">
-      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #38bdf8;">Shree Travels Admin Alert</div>
+      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #38bdf8;">Skip Holidays Admin Alert</div>
       <h2 style="margin: 6px 0 0; font-size: 20px;">Payment Received — New Booking #${booking.id}</h2>
     </div>
     <div style="background: #ffffff; padding: 22px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; font-size: 13px; color: #334155;">
@@ -533,7 +533,7 @@ export async function sendAdminBookingEmail(booking, overrideConfig) {
     const transporter = createTransporter(config);
     const senderAddr = String(config.fromEmail || config.smtpUser).trim();
     const info = await transporter.sendMail({
-      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${senderAddr}>`,
+      from: `"${config.fromName || 'Skip Holidays Kolhapur'}" <${senderAddr}>`,
       to: adminRecipient,
       replyTo: senderAddr,
       subject,
@@ -697,8 +697,8 @@ export async function sendWelcomeEmail(user, isNewAccount = false) {
   const recipient = String(user?.email || '').trim();
   const name = user?.name || 'Valued Traveler';
   const subject = isNewAccount
-    ? `Welcome to Shree Travels, ${name}!`
-    : `Welcome back to Shree Travels, ${name}!`;
+    ? `Welcome to Skip Holidays, ${name}!`
+    : `Welcome back to Skip Holidays, ${name}!`;
 
   if (!config.emailEnabled || !recipient) {
     return { channel: 'WELCOME_EMAIL', status: 'SKIPPED', recipient, message: 'Email notifications disabled or missing email.' };
@@ -707,15 +707,15 @@ export async function sendWelcomeEmail(user, isNewAccount = false) {
   const html = `
   <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 24px; border-radius: 14px;">
     <div style="background: linear-gradient(135deg, #0066cc, #1e3a8a); color: #ffffff; padding: 24px; border-radius: 12px 12px 0 0;">
-      <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.85;">Shree Travels • Kolhapur</div>
-      <h1 style="margin: 6px 0 0; font-size: 22px; font-weight: 800;">${isNewAccount ? 'Welcome to Shree Travels!' : 'Welcome Back to Shree Travels!'}</h1>
+      <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.85;">Skip Holidays • Kolhapur</div>
+      <h1 style="margin: 6px 0 0; font-size: 22px; font-weight: 800;">${isNewAccount ? 'Welcome to Skip Holidays!' : 'Welcome Back to Skip Holidays!'}</h1>
     </div>
     <div style="background: #ffffff; padding: 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; color: #334155; font-size: 14px; line-height: 1.6;">
       <p style="margin-top: 0;">Namaskar <strong>${escapeHtml(name)}</strong>,</p>
-      <p>Thank you for signing in to <strong>Shree Travels</strong> (${escapeHtml(recipient)}). Your account is active for fast online bookings of ST &amp; Private Bus Travels, Flights, Special Tours, Visa, Passport, Foreign Exchange, Hotels, Trains, and Travel Insurance.</p>
+      <p>Thank you for signing in to <strong>Skip Holidays</strong> (${escapeHtml(recipient)}). Your account is active for fast online bookings of ST &amp; Private Bus Travels, Flights, Special Tours, Visa, Passport, Foreign Exchange, Hotels, Trains, and Travel Insurance.</p>
       <div style="margin: 18px 0; padding: 14px 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; font-size: 13px; color: #1e40af;">
         <strong>Need assistance?</strong><br/>
-        Shree Travels — 2019, Yashwant Park, Nr. Dattaji Park, 8th Lane, Rajarampuri, Kolhapur – 416008<br/>
+        Skip Holidays — 2019, Yashwant Park, Nr. Dattaji Park, 8th Lane, Rajarampuri, Kolhapur – 416008<br/>
         Mobile: 09422425629, 9765720890 | Tel: 0231-2533099
       </div>
       <p style="font-size: 12px; color: #64748b; margin-bottom: 0;">If this sign-in wasn't you, please reply immediately or contact our office.</p>
@@ -745,7 +745,7 @@ export async function sendWelcomeEmail(user, isNewAccount = false) {
     const transporter = createTransporter(config);
     const senderAddr = String(config.fromEmail || config.smtpUser).trim();
     const info = await transporter.sendMail({
-      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${senderAddr}>`,
+      from: `"${config.fromName || 'Skip Holidays Kolhapur'}" <${senderAddr}>`,
       to: recipient,
       replyTo: senderAddr,
       subject,
@@ -777,7 +777,7 @@ export async function sendWelcomeEmail(user, isNewAccount = false) {
 export async function sendPasswordResetEmail(email, name, otpCode) {
   const config = await getNotificationConfig();
   const recipient = String(email || '').trim();
-  const subject = `Your Shree Travels Password Reset Code: ${otpCode}`;
+  const subject = `Your Skip Holidays Password Reset Code: ${otpCode}`;
 
   if (!config.emailEnabled || !recipient) {
     return { channel: 'PASSWORD_RESET', status: 'DISABLED', recipient, message: 'Email notifications are disabled.' };
@@ -786,12 +786,12 @@ export async function sendPasswordResetEmail(email, name, otpCode) {
   const html = `
   <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 24px; border-radius: 14px;">
     <div style="background: #0f172a; color: #ffffff; padding: 22px 24px; border-radius: 12px 12px 0 0;">
-      <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #38bdf8;">Shree Travels Account Security</div>
+      <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #38bdf8;">Skip Holidays Account Security</div>
       <h1 style="margin: 6px 0 0; font-size: 20px; font-weight: 800;">Password Reset Verification Code</h1>
     </div>
     <div style="background: #ffffff; padding: 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; color: #334155; font-size: 14px; line-height: 1.6;">
       <p style="margin-top: 0;">Namaskar <strong>${escapeHtml(name || 'Traveler')}</strong>,</p>
-      <p>We received a request to reset the password for your Shree Travels account (<strong>${escapeHtml(recipient)}</strong>). Enter the 6-digit verification code below on the website:</p>
+      <p>We received a request to reset the password for your Skip Holidays account (<strong>${escapeHtml(recipient)}</strong>). Enter the 6-digit verification code below on the website:</p>
       <div style="margin: 20px 0; text-align: center;">
         <div style="display: inline-block; padding: 14px 28px; background: #eff6ff; border: 2px dashed #0066cc; border-radius: 12px; font-size: 28px; font-weight: 900; letter-spacing: 8px; color: #0066cc;">
           ${otpCode}
@@ -824,7 +824,7 @@ export async function sendPasswordResetEmail(email, name, otpCode) {
     const transporter = createTransporter(config);
     const senderAddr = String(config.fromEmail || config.smtpUser).trim();
     const info = await transporter.sendMail({
-      from: `"${config.fromName || 'Shree Travels Kolhapur'}" <${senderAddr}>`,
+      from: `"${config.fromName || 'Skip Holidays Kolhapur'}" <${senderAddr}>`,
       to: recipient,
       replyTo: senderAddr,
       subject,
@@ -869,7 +869,7 @@ export async function sendTestEmail(toEmail, overrideConfig) {
     id: `TEST-${Math.floor(1000 + Math.random() * 9000)}`,
     passenger: { fullName: 'Test Customer', email: toEmail, phone: '9822012345' },
     item: {
-      title: 'Shree Travels Live E-Ticket Verification',
+      title: 'Skip Holidays Live E-Ticket Verification',
       details: 'CBS Kolhapur → Pune • Konduskar Volvo AC Sleeper'
     },
     selectedSeats: ['L1'],
@@ -882,9 +882,9 @@ export async function sendTestWhatsApp(toPhone, overrideConfig) {
   const config = { ...(await getNotificationConfig()), ...(overrideConfig || {}) };
   const sampleBooking = {
     id: `WATEST-${Math.floor(1000 + Math.random() * 9000)}`,
-    passenger: { fullName: 'Test Customer', email: 'test@shreetravels.com', phone: toPhone },
+    passenger: { fullName: 'Test Customer', email: 'test@SkipHolidays.com', phone: toPhone },
     item: {
-      title: 'Shree Travels Live WhatsApp Verification',
+      title: 'Skip Holidays Live WhatsApp Verification',
       details: 'CBS Kolhapur → Pune • Konduskar Volvo AC Sleeper (Seat L1)'
     },
     selectedSeats: ['L1'],

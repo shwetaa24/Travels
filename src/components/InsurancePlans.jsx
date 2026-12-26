@@ -29,7 +29,7 @@ export default function InsurancePlans({ onSelectInsurance, externalTripType = '
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold mb-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Shree Travels Authorized Insurance Desk
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Skip Holidays Authorized Insurance Desk
             </div>
             <h2 className="text-lg sm:text-2xl font-black text-slate-900 leading-snug">
               Travel Insurance with Instant Cashless Policy

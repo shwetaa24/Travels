@@ -29,28 +29,28 @@ const makePortalHtml = (title, portalMode, dept = '') => {
 // Main Admin & SuperAdmin standalone portals
 fs.writeFileSync(
   path.join(distDir, 'admin.html'),
-  makePortalHtml('Admin Portal | admin.shreetravels.com', 'admin', 'bus'),
+  makePortalHtml('Admin Portal | admin.SkipHolidays.com', 'admin', 'bus'),
   'utf8'
 );
 
 fs.writeFileSync(
   path.join(distDir, 'superadmin.html'),
-  makePortalHtml('SuperAdmin Console | superadmin.shreetravels.com', 'superadmin'),
+  makePortalHtml('SuperAdmin Console | superadmin.SkipHolidays.com', 'superadmin'),
   'utf8'
 );
 
 // Dedicated standalone Admin HTML file for EVERY navigation section
 const departments = [
-  { id: 'bus', title: 'ST Bus Admin | bus.admin.shreetravels.com' },
-  { id: 'travels', title: 'Private Travels Admin | travels.admin.shreetravels.com' },
-  { id: 'flights', title: 'Flight Admin | flight.admin.shreetravels.com' },
-  { id: 'hotels', title: 'Hotel Admin | hotel.admin.shreetravels.com' },
-  { id: 'trains', title: 'Train Admin | train.admin.shreetravels.com' },
-  { id: 'insurance', title: 'Insurance Admin | insurance.admin.shreetravels.com' },
-  { id: 'holidays', title: 'Holiday Admin | holiday.admin.shreetravels.com' },
-  { id: 'activities', title: 'Activities Admin | activities.admin.shreetravels.com' },
-  { id: 'visa', title: 'Visa & PSK Admin | visa.admin.shreetravels.com' },
-  { id: 'emi', title: '0% EMI Admin | emi.admin.shreetravels.com' },
+  { id: 'bus', title: 'ST Bus Admin | bus.admin.SkipHolidays.com' },
+  { id: 'travels', title: 'Private Travels Admin | travels.admin.SkipHolidays.com' },
+  { id: 'flights', title: 'Flight Admin | flight.admin.SkipHolidays.com' },
+  { id: 'hotels', title: 'Hotel Admin | hotel.admin.SkipHolidays.com' },
+  { id: 'trains', title: 'Train Admin | train.admin.SkipHolidays.com' },
+  { id: 'insurance', title: 'Insurance Admin | insurance.admin.SkipHolidays.com' },
+  { id: 'holidays', title: 'Holiday Admin | holiday.admin.SkipHolidays.com' },
+  { id: 'activities', title: 'Activities Admin | activities.admin.SkipHolidays.com' },
+  { id: 'visa', title: 'Visa & PSK Admin | visa.admin.SkipHolidays.com' },
+  { id: 'emi', title: '0% EMI Admin | emi.admin.SkipHolidays.com' },
 ];
 
 departments.forEach(d => {

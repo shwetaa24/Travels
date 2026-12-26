@@ -200,7 +200,7 @@ export default function HomePage({ onNavigate }) {
         ) : (
           <img
             src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600&auto=format&fit=crop&q=80"
-            alt="Shree Travels Kolhapur"
+            alt="Skip Holidays Kolhapur"
             className="absolute inset-0 w-full h-full object-cover opacity-40 animate-ken-burns"
           />
         )}
@@ -435,7 +435,7 @@ export default function HomePage({ onNavigate }) {
         </RevealOnScroll>
       </section>
 
-      {/* 5. Custom Trip Planner & About Shree Travels (30 Sundays lead form + Kolhapur Office) */}
+      {/* 5. Custom Trip Planner & About Skip Holidays (30 Sundays lead form + Kolhapur Office) */}
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-4 pb-12">
         <RevealOnScroll>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -458,7 +458,7 @@ export default function HomePage({ onNavigate }) {
                   <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
                   <h3 className="text-base font-bold text-slate-900">Trip Request Received!</h3>
                   <p className="text-xs text-slate-600">
-                    Thank you! Our team at Shree Travels (Rajarampuri, Kolhapur) will contact you shortly with custom options.
+                    Thank you! Our team at Skip Holidays (Rajarampuri, Kolhapur) will contact you shortly with custom options.
                   </p>
                   <button
                     type="button"
@@ -584,7 +584,7 @@ export default function HomePage({ onNavigate }) {
                 </div>
                 <div>
                   <div className="font-bold text-slate-900">Rajkumar Teli (M. A)</div>
-                  <div className="text-xs text-[#0066cc] font-semibold">Manager, Director — Shree Travels</div>
+                  <div className="text-xs text-[#0066cc] font-semibold">Manager, Director — Skip Holidays</div>
                 </div>
               </div>
 

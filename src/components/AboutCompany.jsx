@@ -26,7 +26,7 @@ export default function AboutCompany({ onNavigate }) {
                 Direct CBS Kolhapur Departures
               </span>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-                Book Shree Travels & Regional Services
+                Book Skip Holidays & Regional Services
               </h3>
             </div>
             <span className="text-xs text-slate-500 font-semibold hidden sm:block">
@@ -88,13 +88,13 @@ export default function AboutCompany({ onNavigate }) {
           <div className="max-w-3xl mb-10">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-black mb-3 border border-orange-200">
               <Sparkles className="w-3.5 h-3.5 text-orange-600" />
-              <span>About Shree Travels</span>
+              <span>About Skip Holidays</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Welcome to Shree Travels Agency Kolhapur
+              Welcome to Skip Holidays Kolhapur
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-              <strong className="text-slate-900 font-bold">Shree Travels Agency (Shree Tours & Travels)</strong> is Kolhapur's premier authorized travel booking agency, headquartered right opposite the Central Bus Stand (CBS) on Station Road. As authorized booking agents for leading operators like <strong>Konduskar Travels, VRL Travels, Sanjay Travels, Paulo Travels, and MSRTC Shivneri</strong>, we provide verified confirmed seat ticketing, CBS platform boarding coordination, domestic/international flight booking, IRCTC train reservation, and 0% No-Cost EMI financing under one roof.
+              <strong className="text-slate-900 font-bold">Skip Holidays (Skip Holidays)</strong> is Kolhapur's premier authorized travel booking agency, headquartered right opposite the Central Bus Stand (CBS) on Station Road. As authorized booking agents for leading operators like <strong>Konduskar Travels, VRL Travels, Sanjay Travels, Paulo Travels, and MSRTC Shivneri</strong>, we provide verified confirmed seat ticketing, CBS platform boarding coordination, domestic/international flight booking, IRCTC train reservation, and 0% No-Cost EMI financing under one roof.
             </p>
           </div>
 
@@ -134,7 +134,7 @@ export default function AboutCompany({ onNavigate }) {
           {/* 4 Pillars Grid */}
           <div>
             <h3 className="text-lg font-black text-slate-900 mb-5">
-              Why Passengers Choose Shree Travels
+              Why Passengers Choose Skip Holidays
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs">
@@ -184,7 +184,7 @@ export default function AboutCompany({ onNavigate }) {
         <div className="bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-md">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div>
-              <span className="text-xs text-amber-400 font-bold uppercase tracking-wider block">Head Office — Shree Travels</span>
+              <span className="text-xs text-amber-400 font-bold uppercase tracking-wider block">Head Office — Skip Holidays</span>
               <p className="text-xs sm:text-sm font-semibold text-slate-200 mt-1 leading-relaxed">
                 Rajkumar Teli (M. A) — Manager, Director<br />
                 2019, Yashwant Park, Nr. Dattaji Park, 8th Lane,<br />
