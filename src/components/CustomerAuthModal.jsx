@@ -18,8 +18,11 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
   const [otpCode, setOtpCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
-  // Google Auth State
-  const [googleClientId, setGoogleClientId] = useState('');
+  // Google Auth State (Public OAuth Client ID renders Google Sign-In button immediately)
+  const DEFAULT_GOOGLE_CLIENT_ID =
+    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GOOGLE_CLIENT_ID) ||
+    '46206747574-fmt9bgj022knhqijhm2fulrjdengdu0r.apps.googleusercontent.com';
+  const [googleClientId, setGoogleClientId] = useState(DEFAULT_GOOGLE_CLIENT_ID);
   const [showGoogleQuickForm, setShowGoogleQuickForm] = useState(false);
   const [googleEmail, setGoogleEmail] = useState('');
   const [googleName, setGoogleName] = useState('');
