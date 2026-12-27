@@ -1758,6 +1758,47 @@ app.post('/api/auth/reset-password', strictAuthLimiter, async (req, res) => {
   });
 });
 
+// Account & Data Deletion API (Google Play / Meta / Privacy Compliance)
+app.post('/api/auth/delete-account', strictAuthLimiter, async (req, res) => {
+  const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
+  const phone = String(req.body?.phone || '').trim();
+  const reason = String(req.body?.reason || 'User requested permanent account & data deletion').trim();
+
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return res.status(400).json({ error: 'Please enter the valid email address linked to your account.' });
+  }
+
+  const user = await queryGet('SELECT * FROM customer_users WHERE email = ?', [cleanEmail]);
+  if (user) {
+    await queryRun('DELETE FROM password_resets WHERE email = ?', [cleanEmail]);
+    await queryRun('DELETE FROM customer_users WHERE email = ?', [cleanEmail]);
+  }
+
+  // Anonymize personal identifiers on past bookings while preserving statutory invoice reference
+  await queryRun(
+    "UPDATE bookings SET passenger_name = 'Deleted User', passenger_email = '', passenger_phone = '0000000000' WHERE LOWER(passenger_email) = ?",
+    [cleanEmail]
+  );
+
+  // Record deletion confirmation in inquiries & audit logs
+  const reqId = `DEL-${Math.floor(10000 + Math.random() * 90000)}`;
+  await queryRun(`
+    INSERT INTO inquiries (id, name, phone, email, category, message, status, created_at)
+    VALUES (?, ?, ?, ?, 'Account & Data Deletion', ?, 'RESOLVED', ?)
+  `, [reqId, user?.name || 'Customer', phone || user?.phone || 'N/A', cleanEmail, reason, new Date().toISOString()]);
+
+  recordAuditLog('Privacy / GDPR', `Processed account & data deletion for ${cleanEmail} (Ref #${reqId})`, 'warn');
+
+  res.json({
+    success: true,
+    referenceId: reqId,
+    deletedAccount: Boolean(user),
+    message: user
+      ? `Your Skip Holidays account (${cleanEmail}) and personal data have been permanently deleted (Reference #${reqId}).`
+      : `Your data deletion request for ${cleanEmail} has been logged and any matching personal booking details have been anonymized (Reference #${reqId}).`
+  });
+});
+
 // EMI Calculator API
 app.post('/api/emi/calculate', (req, res) => {
   const { amount, months, rate = 0 } = req.body;

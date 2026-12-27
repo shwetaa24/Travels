@@ -107,6 +107,7 @@ function detectInitialTab() {
   const p = (window.location.pathname || '').toLowerCase();
   if (p.includes('/privacy')) return { tab: 'legal', legal: 'privacy' };
   if (p.includes('/refund') || p.includes('/cancellation')) return { tab: 'legal', legal: 'refund' };
+  if (p.includes('/delete-account') || p.includes('/data-deletion')) return { tab: 'legal', legal: 'deletion' };
   if (p.includes('/shipping') || p.includes('/delivery')) return { tab: 'legal', legal: 'delivery' };
   if (p.includes('/terms')) return { tab: 'legal', legal: 'terms' };
   return { tab: 'landing', legal: 'terms' };
@@ -332,6 +333,7 @@ export default function App() {
           <LegalPolicies
             initialSection={legalSection}
             onSectionChange={(sec) => setLegalSection(sec)}
+            onAccountDeleted={() => setCurrentUser(null)}
           />
         )}
 
@@ -351,6 +353,7 @@ export default function App() {
               { id: 'terms', label: 'Terms & Conditions' },
               { id: 'privacy', label: 'Privacy Policy' },
               { id: 'refund', label: 'Cancellation & Refund Policy' },
+              { id: 'deletion', label: 'Account & Data Deletion' },
               { id: 'delivery', label: 'Service Delivery' },
             ].map((item) => (
               <button

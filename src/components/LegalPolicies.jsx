@@ -1,15 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, ShieldCheck, RefreshCw, Send, PhoneCall, Mail, MapPin } from 'lucide-react';
+import { FileText, ShieldCheck, RefreshCw, Send, PhoneCall, Mail, MapPin, Trash2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 const POLICY_TABS = [
   { id: 'terms', label: 'Terms & Conditions', icon: FileText },
   { id: 'privacy', label: 'Privacy Policy', icon: ShieldCheck },
   { id: 'refund', label: 'Cancellation & Refund Policy', icon: RefreshCw },
-  { id: 'delivery', label: 'E-Ticket & Service Delivery', icon: Send },
+  { id: 'deletion', label: 'Account & Data Deletion', icon: Trash2 },
+  { id: 'delivery', label: 'Service Delivery', icon: Send },
 ];
 
-export default function LegalPolicies({ initialSection = 'terms', onSectionChange }) {
+export default function LegalPolicies({ initialSection = 'terms', onSectionChange, onAccountDeleted }) {
   const [section, setSection] = useState(initialSection);
+  const [delEmail, setDelEmail] = useState('');
+  const [delPhone, setDelPhone] = useState('');
+  const [delReason, setDelReason] = useState('');
+  const [delLoading, setDelLoading] = useState(false);
+  const [delResult, setDelResult] = useState(null);
+  const [delError, setDelError] = useState('');
 
   useEffect(() => {
     if (initialSection) setSection(initialSection);
@@ -18,6 +26,35 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
   const handleSelect = (id) => {
     setSection(id);
     if (onSectionChange) onSectionChange(id);
+  };
+
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+    setDelError('');
+    setDelResult(null);
+    if (!window.confirm(`Permanently delete your Skip Holidays account and personal data for ${delEmail}? This cannot be undone.`)) {
+      return;
+    }
+    setDelLoading(true);
+    try {
+      const res = await apiFetch('/api/auth/delete-account', {
+        method: 'POST',
+        body: JSON.stringify({ email: delEmail, phone: delPhone, reason: delReason })
+      }, 10000);
+      setDelResult(res);
+      const savedUser = JSON.parse(localStorage.getItem('shree_customer_user') || 'null');
+      if (savedUser?.email?.toLowerCase() === delEmail.trim().toLowerCase()) {
+        localStorage.removeItem('shree_customer_user');
+        if (onAccountDeleted) onAccountDeleted();
+      }
+      setDelEmail('');
+      setDelPhone('');
+      setDelReason('');
+    } catch (err) {
+      setDelError(err.message || 'Could not process deletion request. Please email rajutravels09@gmail.com.');
+    } finally {
+      setDelLoading(false);
+    }
   };
 
   return (
@@ -199,6 +236,102 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
                 <p>
                   You can cancel directly from <strong>My Bookings</strong> on the website or contact our Kolhapur desk with your PNR at <strong>09422425629</strong> / <strong>rajutravels09@gmail.com</strong>.
                 </p>
+              </div>
+            </div>
+          </>
+        )}
+
+        {section === 'deletion' && (
+          <>
+            <div className="border-b border-slate-100 pb-4">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Account &amp; Data Deletion Policy</h1>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <h2 className="font-bold text-slate-900 mb-1">1. Your Right to Delete Account &amp; Personal Data</h2>
+                <p>
+                  You can permanently delete your Skip Holidays account (created via Google Sign-In or Email &amp; Password) and associated personal data at any time using the self-service form below, or by emailing <strong>rajutravels09@gmail.com</strong> with the subject &ldquo;Account Deletion Request&rdquo;.
+                </p>
+              </div>
+
+              <div>
+                <h2 className="font-bold text-slate-900 mb-1">2. What Data Is Deleted Immediately</h2>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>Your user account profile (Name, Email, Mobile Number, Google Sign-In link, and encrypted password hash).</li>
+                  <li>Any active password reset verification codes.</li>
+                  <li>Personal passenger contact identifiers (Name, Email, Mobile) linked to your past bookings are anonymized immediately.</li>
+                </ul>
+              </div>
+
+              <div>
+                <h2 className="font-bold text-slate-900 mb-1">3. Data Retained for Legal &amp; Tax Compliance</h2>
+                <p>
+                  Non-personal transaction reference IDs (PNR, booking date, payment amount, and GST invoice record) may be retained as required under Indian accounting and tax regulations. All deletion requests are processed immediately online or within <strong>7 business days</strong> for email requests.
+                </p>
+              </div>
+
+              {/* Self-Service Account & Data Deletion Form */}
+              <div className="mt-4 p-5 rounded-xl bg-rose-50/60 border border-rose-200 space-y-4">
+                <div>
+                  <h3 className="text-sm font-bold text-rose-900 flex items-center gap-1.5">
+                    <Trash2 className="w-4 h-4 text-rose-600" />
+                    Request Permanent Account &amp; Data Deletion
+                  </h3>
+                  <p className="text-xs text-rose-800/80 mt-0.5">
+                    Enter your registered email address below to delete your account and anonymize personal booking details immediately.
+                  </p>
+                </div>
+
+                {delResult && (
+                  <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{delResult.message}</span>
+                  </div>
+                )}
+
+                {delError && (
+                  <div className="p-3 rounded-lg bg-rose-100 border border-rose-300 text-rose-800 text-xs font-medium flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <span>{delError}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleDeleteAccount} className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="email"
+                      required
+                      value={delEmail}
+                      onChange={(e) => setDelEmail(e.target.value)}
+                      placeholder="Registered Email Address *"
+                      className="px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium focus:outline-hidden focus:border-rose-500"
+                    />
+                    <input
+                      type="tel"
+                      value={delPhone}
+                      onChange={(e) => setDelPhone(e.target.value)}
+                      placeholder="Mobile Number (Optional)"
+                      className="px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium focus:outline-hidden focus:border-rose-500"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={delReason}
+                    onChange={(e) => setDelReason(e.target.value)}
+                    placeholder="Reason for deletion (Optional)"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium focus:outline-hidden focus:border-rose-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={delLoading}
+                    className="px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{delLoading ? 'Deleting Account & Data...' : 'Permanently Delete My Account & Data'}</span>
+                  </button>
+                </form>
               </div>
             </div>
           </>
