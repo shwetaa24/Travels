@@ -6,12 +6,20 @@ export function getApiBase() {
   }
   if (typeof window === 'undefined') return 'http://localhost:5000';
   if (window.location.protocol === 'file:') return 'http://localhost:5000';
-  // Same-origin when served directly by Docker / Node Express or behind HTTPS reverse proxy
+  const host = (window.location.hostname || '').toLowerCase();
+  // When hosted on Vercel or custom domain without VITE_API_URL env var, route API calls to Render backend
+  if (
+    host.endsWith('.vercel.app') ||
+    host.includes('rajutoursandtravels.com') ||
+    host.includes('skipholidays.com')
+  ) {
+    return 'https://rajutravels.onrender.com';
+  }
+  // Same-origin when served directly by Docker / Node Express
   if (window.location.protocol === 'https:' || window.location.port === '5000' || window.location.port === '') {
     return window.location.origin;
   }
-  const host = window.location.hostname || 'localhost';
-  return `http://${host}:5000`;
+  return `http://${host || 'localhost'}:5000`;
 }
 
 export async function apiFetch(path, options = {}, timeoutMs = 1800) {

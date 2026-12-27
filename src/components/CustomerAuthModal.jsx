@@ -66,8 +66,8 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ credential: response.credential })
               });
-              const data = await res.json();
-              if (!res.ok) throw new Error(data.error || 'Google Sign-In failed');
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data.error || `Google Sign-In failed (HTTP ${res.status}). If server was waking up, please click again.`);
               persistAndClose(data.user);
             } catch (err) {
               setError(err.message);
