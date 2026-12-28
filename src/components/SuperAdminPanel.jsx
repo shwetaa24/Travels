@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck, Activity, Users, CreditCard, Building2,
   Tag, FileText, Download, LogOut, LayoutDashboard,
-  Menu, X, Lock, Unlock, Plus, CheckCircle2,
+  Menu, X, Lock, Unlock, Plus, CheckCircle2, Eye, EyeOff,
   ToggleLeft, ToggleRight, Save, Trash2, Server,
   TrendingUp, Wallet, Globe, Sliders, Database, Mail, MessageSquare, Send
 } from 'lucide-react';
@@ -56,8 +56,11 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
   const [activeNav, setActiveNav] = useState('dashboard'); // dashboard | admins | operators | gateways | audit
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isLocked, setIsLocked] = useState(() => !sessionStorage.getItem('shree_superadmin_token'));
-  const [pinInput, setPinInput] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [showAdminPass, setShowAdminPass] = useState(false);
   const [pinError, setPinError] = useState('');
+  const [unlocking, setUnlocking] = useState(false);
   const [toast, setToast] = useState('');
 
   const [settings, setSettings] = useState(() => {
@@ -371,20 +374,23 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
   const handleUnlock = async (e) => {
     e.preventDefault();
     setPinError('');
+    setUnlocking(true);
     try {
       const res = await apiFetch('/api/superadmin/unlock', {
         method: 'POST',
-        body: JSON.stringify({ pin: pinInput.trim() })
-      }, 5000);
+        body: JSON.stringify({ email: adminEmail.trim(), password: adminPassword })
+      }, 15000);
       if (res?.token) {
         sessionStorage.setItem('shree_superadmin_token', res.token);
         setIsLocked(false);
-        setPinInput('');
+        setAdminPassword('');
       } else {
-        setPinError('Invalid Master PIN.');
+        setPinError('Invalid SuperAdmin email or password.');
       }
     } catch {
-      setPinError('Invalid Master PIN or too many failed attempts.');
+      setPinError('Invalid email/password, or backend is waking up (try again in 10s).');
+    } finally {
+      setUnlocking(false);
     }
   };
 
@@ -407,24 +413,48 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
           </div>
           <div>
             <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">Skip Holidays Enterprise</span>
-            <h1 className="text-2xl font-black mt-1">SuperAdmin Vault Locked</h1>
-            <p className="text-xs text-slate-400 mt-1">Enter Master Security PIN (Default PIN: <strong className="text-amber-300">2026</strong> • Change in server/.env)</p>
+            <h1 className="text-2xl font-black mt-1">SuperAdmin Sign In</h1>
+            <p className="text-xs text-slate-400 mt-1">Authorized administrator email &amp; password required</p>
           </div>
-          <form onSubmit={handleUnlock} className="space-y-3">
-            <input
-              type="password"
-              maxLength={12}
-              value={pinInput}
-              onChange={(e) => { setPinInput(e.target.value); setPinError(''); }}
-              placeholder="Enter Master PIN"
-              className="w-full text-center tracking-[0.5em] text-lg font-black py-3 px-4 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-hidden focus:border-amber-400"
-            />
-            {pinError && <p className="text-xs text-rose-400 font-bold">{pinError}</p>}
+          <form onSubmit={handleUnlock} className="space-y-3 text-left">
+            <div>
+              <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Admin Email</label>
+              <input
+                type="email"
+                required
+                value={adminEmail}
+                onChange={(e) => { setAdminEmail(e.target.value); setPinError(''); }}
+                placeholder="admin@example.com"
+                className="w-full text-sm font-semibold py-3 px-4 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-hidden focus:border-amber-400"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1">Password</label>
+              <div className="relative">
+                <input
+                  type={showAdminPass ? 'text' : 'password'}
+                  required
+                  value={adminPassword}
+                  onChange={(e) => { setAdminPassword(e.target.value); setPinError(''); }}
+                  placeholder="Enter SuperAdmin password"
+                  className="w-full text-sm font-semibold py-3 pl-4 pr-11 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-hidden focus:border-amber-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAdminPass(!showAdminPass)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                >
+                  {showAdminPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+            {pinError && <p className="text-xs text-rose-400 font-bold text-center">{pinError}</p>}
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer"
+              disabled={unlocking}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-60"
             >
-              Unlock SuperAdmin Console
+              {unlocking ? 'Verifying Credentials...' : 'Sign In to SuperAdmin Console'}
             </button>
           </form>
           <button onClick={onExitToSite} className="text-xs text-slate-400 hover:text-white cursor-pointer">

@@ -33,7 +33,8 @@ import {
 const app = express();
 const PORT = process.env.PORT || 5000;
 const AUTH_SECRET = process.env.AUTH_SECRET || crypto.createHash('sha256').update(`${DB_FILE_PATH}:shree-travels-vault-v1`).digest('hex');
-const SUPERADMIN_PIN = String(process.env.SUPERADMIN_PIN || '2026');
+const SUPERADMIN_EMAIL = String(process.env.SUPERADMIN_EMAIL || 'rajutravels09@gmail.com').trim().toLowerCase();
+const SUPERADMIN_PASSWORD = String(process.env.SUPERADMIN_PASSWORD || 'Rajutravels@09');
 const SECRET_MASK = '••••••••••••';
 
 app.disable('x-powered-by');
@@ -143,16 +144,20 @@ app.get('/api/public/payment-methods', async (req, res) => {
   });
 });
 
-// SuperAdmin PIN Vault Unlock (Issues signed 8-hour Bearer token)
+// SuperAdmin Email & Password Vault Login (Issues signed 8-hour Bearer token)
 app.post('/api/superadmin/unlock', strictAuthLimiter, (req, res) => {
-  const pin = String(req.body?.pin || '').trim();
-  if (!safePinCompare(pin, SUPERADMIN_PIN)) {
-    recordAuditLog('Security', 'Failed SuperAdmin vault PIN attempt', 'warn');
-    return res.status(401).json({ error: 'Invalid SuperAdmin PIN.' });
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const emailOk = safePinCompare(email, SUPERADMIN_EMAIL);
+  const passOk = safePinCompare(password, SUPERADMIN_PASSWORD);
+
+  if (!emailOk || !passOk) {
+    recordAuditLog('Security', `Failed SuperAdmin login attempt (${email || 'unknown'})`, 'warn');
+    return res.status(401).json({ error: 'Invalid SuperAdmin email or password.' });
   }
-  const token = signToken({ role: 'superadmin', scope: 'all' }, 8 * 3600);
-  recordAuditLog('SuperAdmin', 'Vault unlocked with verified PIN', 'success');
-  res.json({ success: true, token, expiresIn: 8 * 3600 });
+  const token = signToken({ role: 'superadmin', email: SUPERADMIN_EMAIL, scope: 'all' }, 8 * 3600);
+  recordAuditLog('SuperAdmin', `SuperAdmin signed in (${SUPERADMIN_EMAIL})`, 'success');
+  res.json({ success: true, token, email: SUPERADMIN_EMAIL, expiresIn: 8 * 3600 });
 });
 
 // Protect all other /api/superadmin/* endpoints with signed Bearer token
