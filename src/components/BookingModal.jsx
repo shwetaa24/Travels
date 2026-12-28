@@ -10,7 +10,7 @@ import { apiFetch } from '../utils/api';
 const DEFAULT_GATEWAY = {
   razorpayEnabled: true,
   upiEnabled: true,
-  upiId: 'SkipHolidays@okhdfcbank',
+  upiId: 'Raju Tours & Travels@okhdfcbank',
   cardEnabled: true,
   netBankingEnabled: true,
   emiEnabled: true,
@@ -215,7 +215,7 @@ export default function BookingModal({ bookingItem, currentUser, onClose, onBook
             key: order.keyId,
             amount: order.amount,
             currency: order.currency || 'INR',
-            name: 'Skip Holidays Kolhapur',
+            name: 'Raju Tours & Travels Kolhapur',
             description: bookingItem.title,
             order_id: order.orderId,
             prefill: {
@@ -292,7 +292,7 @@ export default function BookingModal({ bookingItem, currentUser, onClose, onBook
       const digits = String(phone).replace(/\D/g, '');
       const fullPhone = digits.length === 10 ? `91${digits}` : digits;
       const waText = encodeURIComponent(
-        `✅ *Skip Holidays Booking Confirmed*\nPNR: #${bookingId}\nPassenger: ${fullName} (${phone})\nService: ${bookingItem.title}\nDetails: ${bookingItem.details}\nTotal Paid: ₹${finalTotalPrice.toLocaleString('en-IN')}`
+        `✅ *Raju Tours & Travels Booking Confirmed*\nPNR: #${bookingId}\nPassenger: ${fullName} (${phone})\nService: ${bookingItem.title}\nDetails: ${bookingItem.details}\nTotal Paid: ₹${finalTotalPrice.toLocaleString('en-IN')}`
       );
       serverNotifications = {
         email: notifyEmail ? { status: 'DEMO_LOGGED', recipient: email, message: `E-ticket prepared for ${email}` } : { status: 'SKIPPED', message: 'Email skipped' },
@@ -312,7 +312,7 @@ export default function BookingModal({ bookingItem, currentUser, onClose, onBook
     const digits = String(confirmedBookingData.passenger.phone || '').replace(/\D/g, '');
     const customerPhone = digits.length === 10 ? `91${digits}` : (digits || '919822012345');
     const msg = encodeURIComponent(
-      `✅ *Skip Holidays Booking Confirmed*\nPNR: #${confirmedBookingData.id}\nPassenger: ${confirmedBookingData.passenger.fullName} (${confirmedBookingData.passenger.phone})\nService: ${confirmedBookingData.item.title}\nDetails: ${confirmedBookingData.item.details}\nPayment: ${confirmedBookingData.pricing.paymentLabel}\nTotal: ₹${confirmedBookingData.pricing.total.toLocaleString('en-IN')}\nCBS Kolhapur Counter: 0231-2651234`
+      `✅ *Raju Tours & Travels Booking Confirmed*\nPNR: #${confirmedBookingData.id}\nPassenger: ${confirmedBookingData.passenger.fullName} (${confirmedBookingData.passenger.phone})\nService: ${confirmedBookingData.item.title}\nDetails: ${confirmedBookingData.item.details}\nPayment: ${confirmedBookingData.pricing.paymentLabel}\nTotal: ₹${confirmedBookingData.pricing.total.toLocaleString('en-IN')}\nCBS Kolhapur Counter: 0231-2651234`
     );
     window.open(`https://wa.me/${customerPhone}?text=${msg}`, '_blank');
   };
@@ -627,7 +627,7 @@ export default function BookingModal({ bookingItem, currentUser, onClose, onBook
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                      On successful Razorpay payment, your confirmed e-ticket is sent automatically to <strong>your Email & WhatsApp</strong> and an instant payment alert is dispatched to <strong>Skip Holidays Admin</strong>.
+                      On successful Razorpay payment, your confirmed e-ticket is sent automatically to <strong>your Email & WhatsApp</strong> and an instant payment alert is dispatched to <strong>Raju Tours & Travels Admin</strong>.
                     </p>
                   </div>
                 )}
@@ -871,7 +871,7 @@ export default function BookingModal({ bookingItem, currentUser, onClose, onBook
                     <Plane className="w-5 h-5 -rotate-45" />
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-black text-slate-900">Skip Holidays — Official Boarding Pass</h3>
+                    <h3 className="text-sm sm:text-base font-black text-slate-900">Raju Tours & Travels — Official Boarding Pass</h3>
                     <p className="text-xs text-slate-500">PNR: <strong className="text-slate-900">{confirmedBookingData?.id}</strong></p>
                   </div>
                 </div>

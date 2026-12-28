@@ -40,7 +40,7 @@ export default function ContactPage() {
 
   const handleWhatsApp = () => {
     const text = encodeURIComponent(
-      `Namaskar Skip Holidays Kolhapur! I have an inquiry regarding ${form.category || 'travel booking'}.`
+      `Namaskar Raju Tours & Travels Kolhapur! I have an inquiry regarding ${form.category || 'travel booking'}.`
     );
     window.open(`https://wa.me/919422425629?text=${text}`, '_blank');
   };
@@ -141,7 +141,7 @@ export default function ContactPage() {
               </div>
               <h3 className="text-lg font-bold text-slate-900">Inquiry Sent Successfully!</h3>
               <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                Thank you for contacting Skip Holidays. Our Rajarampuri office team will reach out to you shortly.
+                Thank you for contacting Raju Tours & Travels. Our Rajarampuri office team will reach out to you shortly.
               </p>
               <button
                 type="button"
@@ -251,7 +251,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900">Rajkumar Teli (M. A)</h3>
-                <p className="text-xs font-semibold text-[#0066cc]">Manager, Director — Skip Holidays</p>
+                <p className="text-xs font-semibold text-[#0066cc]">Manager, Director — Raju Tours & Travels</p>
               </div>
             </div>
 

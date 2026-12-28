@@ -8,7 +8,7 @@ import {
 export default function Navbar({ activeTab, setActiveTab, openMyBookings, bookingCount = 1 }) {
   const mainNav = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'buses', label: 'Skip Holidays (CBS)', icon: Bus, highlight: true },
+    { id: 'buses', label: 'Raju Tours & Travels (CBS)', icon: Bus, highlight: true },
     { id: 'trains', label: 'Trains (KOP)', icon: Train },
     { id: 'flights', label: 'Flights (KLH)', icon: Plane },
     { id: 'hotels', label: 'Hotels', icon: Building2 },
@@ -69,7 +69,7 @@ export default function Navbar({ activeTab, setActiveTab, openMyBookings, bookin
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
-                  Skip<span className="text-orange-600">Holidays</span>
+                  Raju <span className="text-orange-600">Tours &amp; Travels</span>
                 </span>
                 <span className="bg-amber-100 text-amber-900 text-[10px] font-black px-1.5 py-0.5 rounded-full border border-amber-200">
                   Own Fleet • CBS

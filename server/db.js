@@ -261,7 +261,7 @@ async function seedInitialData() {
   const bRow = await queryGet('SELECT COUNT(*) AS c FROM bookings');
   if (Number(bRow?.c || 0) === 0) {
     const seedBookings = [
-      ['TRV-849201', 'travels', 'travels', 'Konduskar Travels (Private Sleeper): Kolhapur → Pune', 'Volvo B11R AC Sleeper • 22:30 • Berths: L4, L5', 'Prathamesh Patil', 'prathamesh@example.com', '9822012345', '28', 'Male', 'Skip Holidays Counter (Opp. CBS)', 'Pune Swargate', '["L4","L5"]', 1700, 0, 1700, 'upi', 'UPI / QR (GPay)', null, 'CONFIRMED', now],
+      ['TRV-849201', 'travels', 'travels', 'Konduskar Travels (Private Sleeper): Kolhapur → Pune', 'Volvo B11R AC Sleeper • 22:30 • Berths: L4, L5', 'Prathamesh Patil', 'prathamesh@example.com', '9822012345', '28', 'Male', 'Raju Tours & Travels Counter (Opp. CBS)', 'Pune Swargate', '["L4","L5"]', 1700, 0, 1700, 'upi', 'UPI / QR (GPay)', null, 'CONFIRMED', now],
       ['ST-732194', 'bus', 'bus', 'MSRTC Shivneri (ST Bus): CBS Kolhapur → Pune', 'Volvo AC Seater • Platform 3 • 06:30 AM • Seat: 1W', 'Sneha Deshmukh', 'sneha@example.com', '9765432109', '31', 'Female', 'CBS ST Stand Platform 3', 'Swargate ST Stand', '["1W"]', 550, 0, 550, 'counter', 'Pay at CBS Counter', null, 'CONFIRMED', now],
       ['FLT-558120', 'flights', 'flight', 'Star Air S5-152: Kolhapur (KLH) → Mumbai (BOM)', 'Non-Stop • Economy • 15kg Check-In', 'Dr. Mahesh Joshi', 'mahesh.joshi@example.com', '9823011223', '42', 'Male', 'Kolhapur Airport (KLH)', 'Mumbai T2 (BOM)', '[]', 3250, 0, 3250, 'card', 'Credit / Debit Card', null, 'CONFIRMED', now],
       ['HTL-394012', 'hotels', 'hotel', 'Hotel Sayaji Kolhapur — Deluxe AC Room', '2 Nights • 2 Adults • Complimentary Breakfast', 'Kiran Sawant', 'kiran@example.com', '9764002211', '34', 'Male', 'Hotel Check-In', 'Kolhapur', '[]', 9600, 0, 9600, 'emi', '0% EMI (HDFC • 3 Mos)', '{"bank":"HDFC Bank","tenure":3,"monthlyEmi":3200}', 'CONFIRMED', now],
@@ -366,7 +366,7 @@ async function seedInitialData() {
     const defaultGateway = {
       razorpayEnabled: true,
       upiEnabled: true,
-      upiId: 'SkipHolidays@okhdfcbank',
+      upiId: 'Raju Tours & Travels@okhdfcbank',
       cardEnabled: true,
       netBankingEnabled: true,
       emiEnabled: true,
@@ -390,7 +390,7 @@ async function seedInitialData() {
       smtpUser: '',
       smtpPass: '',
       fromEmail: 'rajutravels09@gmail.com',
-      fromName: 'Skip Holidays Kolhapur',
+      fromName: 'Raju Tours & Travels Kolhapur',
       adminEmail: 'rajutravels09@gmail.com',
       adminWhatsappNumber: '919422425629',
       notifyAdminOnPayment: true,
@@ -428,7 +428,7 @@ async function seedInitialData() {
   if (Number(logRow?.c || 0) === 0) {
     await queryRun(
       'INSERT INTO audit_logs (id, actor, action, level, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING',
-      ['LOG-100', 'System', `Initialized Skip Holidays ${DB_ENGINE} database (11 tables ready)`, 'success', now]
+      ['LOG-100', 'System', `Initialized Raju Tours & Travels ${DB_ENGINE} database (11 tables ready)`, 'success', now]
     );
   }
 }

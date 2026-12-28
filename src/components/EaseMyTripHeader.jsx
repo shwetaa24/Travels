@@ -69,7 +69,7 @@ export default function EaseMyTripHeader({
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-12 sm:h-14 gap-3">
 
-          {/* Skip Holidays Logo */}
+          {/* Raju Tours & Travels Logo */}
           <button
             type="button"
             onClick={() => handleTabClick('landing')}
@@ -83,7 +83,7 @@ export default function EaseMyTripHeader({
             </div>
             <div className="leading-tight">
               <div className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
-                Skip<span className="text-[#0066cc]">Holidays</span>
+                Raju <span className="text-[#0066cc]">Tours &amp; Travels</span>
               </div>
               <div className="text-[10px] text-slate-500 font-medium hidden sm:block">
                 Tours • Flights • Forex • Visa — Kolhapur
@@ -273,7 +273,7 @@ export default function EaseMyTripHeader({
           </div>
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
             <div>
-              <p className="font-semibold text-slate-900">Skip Holidays • Rajarampuri, Kolhapur</p>
+              <p className="font-semibold text-slate-900">Raju Tours & Travels • Rajarampuri, Kolhapur</p>
               <p className="text-[11px] text-slate-500">09422425629 / 0231-2533099</p>
             </div>
             <button

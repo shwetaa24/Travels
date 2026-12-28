@@ -29,28 +29,28 @@ const makePortalHtml = (title, portalMode, dept = '') => {
 // Main Admin & SuperAdmin standalone portals
 fs.writeFileSync(
   path.join(distDir, 'admin.html'),
-  makePortalHtml('Admin Portal | admin.SkipHolidays.com', 'admin', 'bus'),
+  makePortalHtml('Admin Portal | admin.rajutoursandtravels.com', 'admin', 'bus'),
   'utf8'
 );
 
 fs.writeFileSync(
   path.join(distDir, 'superadmin.html'),
-  makePortalHtml('SuperAdmin Console | superadmin.SkipHolidays.com', 'superadmin'),
+  makePortalHtml('SuperAdmin Console | superadmin.rajutoursandtravels.com', 'superadmin'),
   'utf8'
 );
 
 // Dedicated standalone Admin HTML file for EVERY navigation section
 const departments = [
-  { id: 'bus', title: 'ST Bus Admin | bus.admin.SkipHolidays.com' },
-  { id: 'travels', title: 'Private Travels Admin | travels.admin.SkipHolidays.com' },
-  { id: 'flights', title: 'Flight Admin | flight.admin.SkipHolidays.com' },
-  { id: 'hotels', title: 'Hotel Admin | hotel.admin.SkipHolidays.com' },
-  { id: 'trains', title: 'Train Admin | train.admin.SkipHolidays.com' },
-  { id: 'insurance', title: 'Insurance Admin | insurance.admin.SkipHolidays.com' },
-  { id: 'holidays', title: 'Holiday Admin | holiday.admin.SkipHolidays.com' },
-  { id: 'activities', title: 'Activities Admin | activities.admin.SkipHolidays.com' },
-  { id: 'visa', title: 'Visa & PSK Admin | visa.admin.SkipHolidays.com' },
-  { id: 'emi', title: '0% EMI Admin | emi.admin.SkipHolidays.com' },
+  { id: 'bus', title: 'ST Bus Admin | bus.admin.rajutoursandtravels.com' },
+  { id: 'travels', title: 'Private Travels Admin | travels.admin.rajutoursandtravels.com' },
+  { id: 'flights', title: 'Flight Admin | flight.admin.rajutoursandtravels.com' },
+  { id: 'hotels', title: 'Hotel Admin | hotel.admin.rajutoursandtravels.com' },
+  { id: 'trains', title: 'Train Admin | train.admin.rajutoursandtravels.com' },
+  { id: 'insurance', title: 'Insurance Admin | insurance.admin.rajutoursandtravels.com' },
+  { id: 'holidays', title: 'Holiday Admin | holiday.admin.rajutoursandtravels.com' },
+  { id: 'activities', title: 'Activities Admin | activities.admin.rajutoursandtravels.com' },
+  { id: 'visa', title: 'Visa & PSK Admin | visa.admin.rajutoursandtravels.com' },
+  { id: 'emi', title: '0% EMI Admin | emi.admin.rajutoursandtravels.com' },
 ];
 
 departments.forEach(d => {

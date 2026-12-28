@@ -1,5 +1,5 @@
 // Unique real photographic hero banners, color palettes, trust highlights,
-// and page-specific promo offers for every single tab/page on Skip Holidays.
+// and page-specific promo offers for every single tab/page on Raju Tours & Travels.
 
 export const PAGE_BANNERS = {
   buses: {
@@ -465,7 +465,7 @@ export const PAGE_BANNERS = {
         id: 'emi-o4',
         badge: 'Pay Later',
         title: 'Book Now & Pay in 15 Days at 0% Interest',
-        validity: 'Available for repeat Skip Holidays customers',
+        validity: 'Available for repeat Raju Tours & Travels customers',
         code: 'PAYLATER',
         image: 'https://images.unsplash.com/photo-1518458028785-8fbcd101ebb9?w=500&auto=format&fit=crop&q=80'
       }
@@ -474,7 +474,7 @@ export const PAGE_BANNERS = {
 
   contact: {
     badge: '24x7 KOLHAPUR SUPPORT • CBS STATION ROAD',
-    title: 'Contact Skip Holidays, Kolhapur',
+    title: 'Contact Raju Tours & Travels, Kolhapur',
     subtitle: 'Call, WhatsApp or visit our CBS Kolhapur counter for instant ticket booking, group quotes & refund support.',
     image: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1600&auto=format&fit=crop&q=80',
     overlay: 'from-slate-950/90 via-[#004c99]/78 to-slate-900/78',
@@ -488,20 +488,20 @@ export const PAGE_BANNERS = {
 
   home: {
     badge: 'TRUSTED CBS KOLHAPUR TRAVEL AGENCY • EST. 2008',
-    title: 'Welcome to Skip Holidays, Kolhapur',
+    title: 'Welcome to Raju Tours & Travels, Kolhapur',
     subtitle: 'Your one-stop authorized booking counter opposite Central Bus Stand (CBS) for ST Buses, Private Sleepers, Flights, Trains, Visa & Insurance.',
     image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&auto=format&fit=crop&q=80',
     overlay: 'from-slate-950/90 via-[#004488]/78 to-orange-950/75',
     badgeBg: 'bg-orange-400/25 border-orange-200/40 text-orange-100',
     stats: ['50,000+ Happy Travelers', 'CBS Station Road Office', '24x7 Kolhapur Support'],
-    offersTitle: 'Skip Holidays Highlights',
+    offersTitle: 'Raju Tours & Travels Highlights',
     offersSubtitle: 'All travel services, verified operators & instant booking support under one roof',
-    breadcrumb: 'About Skip Holidays',
+    breadcrumb: 'About Raju Tours & Travels',
     offers: [
       {
         id: 'hm-o1',
         badge: 'Authorized Desk',
-        title: 'Flat 12% OFF* on First Booking with Skip Holidays',
+        title: 'Flat 12% OFF* on First Booking with Raju Tours & Travels',
         validity: 'Valid across ST Buses, Private Travels & Flights',
         code: 'SHREEFIRST',
         image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=500&auto=format&fit=crop&q=80'

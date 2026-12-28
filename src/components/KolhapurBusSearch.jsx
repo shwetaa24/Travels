@@ -206,7 +206,7 @@ export default function KolhapurBusSearch({
     const seatNames = selectedSeats.map(s => s.no).join(', ');
     onSelectBus({
       type: isPrivateTravels ? 'travels' : 'bus',
-      title: `${activeVehicle.operator} (${isPrivateTravels ? 'Private Sleeper' : 'ST Bus'} via Skip Holidays): Kolhapur → ${activeVehicle.destination}`,
+      title: `${activeVehicle.operator} (${isPrivateTravels ? 'Private Sleeper' : 'ST Bus'} via Raju Tours & Travels): Kolhapur → ${activeVehicle.destination}`,
       price: totalSeatPrice,
       details: `${activeVehicle.busType} • Dep: ${activeVehicle.departureTime} • ${isPrivateTravels ? 'Berths' : 'Seats'}: ${seatNames} • Pickup: ${selectedBoardingPoint}`,
       extra: {
@@ -486,7 +486,7 @@ export default function KolhapurBusSearch({
               </h4>
               <div className={`p-2.5 rounded-xl border text-[11px] text-slate-600 ${accentSoft}`}>
                 <strong className="text-slate-900 block">
-                  {isPrivateTravels ? 'Skip Holidays Lounge (Opp. CBS)' : 'CBS Central ST Bus Stand'}
+                  {isPrivateTravels ? 'Raju Tours & Travels Lounge (Opp. CBS)' : 'CBS Central ST Bus Stand'}
                 </strong>
                 <span className="text-[10px] block mt-0.5">
                   {isPrivateTravels
@@ -615,7 +615,7 @@ export default function KolhapurBusSearch({
                         <div className="text-lg sm:text-xl font-black text-slate-900">{bus.departureTime}</div>
                         <div className={`text-[11px] sm:text-xs font-bold ${accentText}`}>{bus.origin}</div>
                         <div className="text-[10px] text-slate-400">
-                          {isPrivateTravels ? 'Skip Holidays Pickup' : 'CBS ST Bay'}
+                          {isPrivateTravels ? 'Raju Tours & Travels Pickup' : 'CBS ST Bay'}
                         </div>
                       </div>
 
@@ -674,7 +674,7 @@ export default function KolhapurBusSearch({
                     </div>
                     <div className={`flex items-center gap-1 font-semibold text-[10px] ${accentText}`}>
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>Skip Holidays Authorized Ticket</span>
+                      <span>Raju Tours & Travels Authorized Ticket</span>
                     </div>
                   </div>
                 </div>

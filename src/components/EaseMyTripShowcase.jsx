@@ -154,12 +154,12 @@ export default function EaseMyTripShowcase({ onQuickRoute, onOpenTab }) {
         </div>
       </section>
 
-      {/* 3. Why Choose Skip Holidays */}
+      {/* 3. Why Choose Raju Tours & Travels */}
       <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-              Why Choose Skip Holidays
+              Why Choose Raju Tours & Travels
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
               Authorized CBS Kolhapur booking agency trusted by 50,000+ passengers.

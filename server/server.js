@@ -136,7 +136,7 @@ app.get('/api/public/payment-methods', async (req, res) => {
   res.json({
     razorpayEnabled: saved.razorpayEnabled ?? true,
     upiEnabled: saved.upiEnabled ?? true,
-    upiId: saved.upiId || 'SkipHolidays@okhdfcbank',
+    upiId: saved.upiId || 'Raju Tours & Travels@okhdfcbank',
     cardEnabled: saved.cardEnabled ?? true,
     netBankingEnabled: saved.netBankingEnabled ?? true,
     emiEnabled: saved.emiEnabled ?? true,
@@ -198,7 +198,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-KON-PUN-01',
     operator: 'Konduskar Travels',
     busType: 'Volvo B11R Multi-Axle I-Shift AC Sleeper (2+1)',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 4.9,
     reviewsCount: 6840,
     origin: 'CBS Kolhapur',
@@ -208,7 +208,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     duration: '5h 00m',
     fare: 850,
     availableSeatsCount: 16,
-    amenities: ['CBS Boarding Assistance by Skip Holidays', 'High-Speed USB Charging', 'Sanitized Luxury Blankets', 'Packaged Water Bottle', 'Live GPS Tracking', 'Individual AC Vents'],
+    amenities: ['CBS Boarding Assistance by Raju Tours & Travels', 'High-Speed USB Charging', 'Sanitized Luxury Blankets', 'Packaged Water Bottle', 'Live GPS Tracking', 'Individual AC Vents'],
     dropPoints: ['Katraj Bypass', 'Swargate (Opp. ST Stand)', 'Chandani Chowk', 'Wakad Flyover', 'Hinjawadi Phase 1'],
     layout: {
       lowerDeck: [
@@ -239,7 +239,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-SAN-PUN-02',
     operator: 'Sanjay Travels',
     busType: 'BharatBenz Ultra Luxury AC Sleeper (2+1)',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 4.8,
     reviewsCount: 4790,
     origin: 'CBS Kolhapur',
@@ -249,7 +249,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     duration: '5h 30m',
     fare: 650,
     availableSeatsCount: 19,
-    amenities: ['CBS Skip Holidays Helpdesk', 'USB Fast Charger', 'Clean Bedding', 'Emergency Hammer', 'Live GPS Tracking'],
+    amenities: ['CBS Raju Tours & Travels Helpdesk', 'USB Fast Charger', 'Clean Bedding', 'Emergency Hammer', 'Live GPS Tracking'],
     dropPoints: ['Katraj Bypass', 'Swargate', 'Wakad Bridge', 'Hinjawadi Shivaji Chowk'],
     layout: {
       lowerDeck: [
@@ -274,7 +274,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-MSRTC-PUN-03',
     operator: 'MSRTC Shivneri',
     busType: 'Volvo B11R AC Semi-Sleeper Air Suspension',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 4.9,
     reviewsCount: 8920,
     origin: 'CBS Kolhapur',
@@ -307,7 +307,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-VRL-PUN-04',
     operator: 'VRL Travels',
     busType: 'I-Shift Multi-Axle AC Sleeper (2+1)',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 4.9,
     reviewsCount: 9540,
     origin: 'CBS Kolhapur',
@@ -336,7 +336,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-KON-MUM-01',
     operator: 'Konduskar Travels',
     busType: 'Volvo B11R Multi-Axle I-Shift AC Sleeper (2+1)',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 5.0,
     reviewsCount: 7120,
     origin: 'CBS Kolhapur',
@@ -346,7 +346,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     duration: '8h 15m',
     fare: 999,
     availableSeatsCount: 15,
-    amenities: ['CBS Office Waiting Lounge at Skip Holidays', 'Free Mineral Water', 'Luxury Ergonomic Mattress', 'Reading Lights', 'Emergency Fire Suppression', 'Air Suspension'],
+    amenities: ['CBS Office Waiting Lounge at Raju Tours & Travels', 'Free Mineral Water', 'Luxury Ergonomic Mattress', 'Reading Lights', 'Emergency Fire Suppression', 'Air Suspension'],
     dropPoints: ['Vashi Old Toll Naka', 'Mankhurd', 'Chembur Diamond Garden', 'Sion Circle', 'Dadar TT Circle', 'Bandra', 'Borivali National Park'],
     layout: {
       lowerDeck: [
@@ -371,7 +371,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-PAU-MUM-02',
     operator: 'Paulo Travels',
     busType: 'Mercedes-Benz High-Deck AC Sleeper (2+1)',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 4.8,
     reviewsCount: 4210,
     origin: 'CBS Kolhapur',
@@ -400,7 +400,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-PAU-GOA-01',
     operator: 'Paulo Travels',
     busType: 'Scania Multi-Axle Premium AC Sleeper',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 4.9,
     reviewsCount: 3820,
     origin: 'CBS Kolhapur',
@@ -429,7 +429,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-VRL-BLR-01',
     operator: 'VRL Travels',
     busType: 'Multi-Axle I-Shift AC Sleeper (2+1)',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 4.9,
     reviewsCount: 5410,
     origin: 'CBS Kolhapur',
@@ -458,7 +458,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-KON-HYD-01',
     operator: 'Konduskar Travels',
     busType: 'Volvo B11R Multi-Axle Luxury AC Sleeper',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 4.8,
     reviewsCount: 2980,
     origin: 'CBS Kolhapur',
@@ -487,7 +487,7 @@ export const BUSES_FROM_CBS_KOLHAPUR = [
     id: 'BUS-SRS-PUN-05',
     operator: 'SRS Travels',
     busType: 'Scania AC Diamond Multi-Axle Sleeper',
-    bookedVia: 'Skip Holidays (Authorized CBS Counter)',
+    bookedVia: 'Raju Tours & Travels (Authorized CBS Counter)',
     rating: 4.7,
     reviewsCount: 3410,
     origin: 'CBS Kolhapur',
@@ -937,7 +937,7 @@ app.post('/api/bookings', async (req, res) => {
     pnr,
     dept,
     payload.item.type || 'bus',
-    payload.item.title || 'Skip Holidays Booking',
+    payload.item.title || 'Raju Tours & Travels Booking',
     payload.item.details || '',
     payload.passenger.fullName || 'Guest',
     payload.passenger.email || '',
@@ -1321,7 +1321,7 @@ async function getRazorpayConfig() {
     keySecret,
     isConfigured,
     googleClientId: String(saved.googleClientId || process.env.GOOGLE_CLIENT_ID || '').trim(),
-    merchantName: 'Skip Holidays Kolhapur'
+    merchantName: 'Raju Tours & Travels Kolhapur'
   };
 }
 
@@ -1458,7 +1458,7 @@ app.post('/api/payments/razorpay/verify', async (req, res) => {
     pnr,
     dept,
     bookingPayload.item.type || 'bus',
-    bookingPayload.item.title || 'Skip Holidays Booking',
+    bookingPayload.item.title || 'Raju Tours & Travels Booking',
     bookingPayload.item.details || '',
     bookingPayload.passenger.fullName || 'Guest',
     bookingPayload.passenger.email || '',
@@ -1799,7 +1799,7 @@ app.post('/api/auth/delete-account', strictAuthLimiter, async (req, res) => {
     referenceId: reqId,
     deletedAccount: Boolean(user),
     message: user
-      ? `Your Skip Holidays account (${cleanEmail}) and personal data have been permanently deleted (Reference #${reqId}).`
+      ? `Your Raju Tours & Travels account (${cleanEmail}) and personal data have been permanently deleted (Reference #${reqId}).`
       : `Your data deletion request for ${cleanEmail} has been logged and any matching personal booking details have been anonymized (Reference #${reqId}).`
   });
 });
@@ -1858,7 +1858,7 @@ if (fs.existsSync(path.join(distDir, 'index.html'))) {
 initDb()
   .then(() => {
     app.listen(PORT, '0.0.0.0', () => {
-      console.log(`🚀 Skip Holidays Backend API running on http://0.0.0.0:${PORT}`);
+      console.log(`🚀 Raju Tours & Travels Backend API running on http://0.0.0.0:${PORT}`);
       console.log(`🗄️  Database Engine: ${DB_ENGINE}`);
     });
   })

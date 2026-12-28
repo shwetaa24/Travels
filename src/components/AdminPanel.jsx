@@ -125,7 +125,7 @@ export default function AdminPanel({
     const entry = {
       id: `${dept.id.toUpperCase()}-${Math.floor(10 + Math.random() * 89)}`,
       name: newItem.name.trim(),
-      meta: newItem.meta.trim() || 'Direct Skip Holidays Service',
+      meta: newItem.meta.trim() || 'Direct Raju Tours & Travels Service',
       price: Number(newItem.price) || 0,
       capacity: newItem.capacity || 'Available',
       status: 'ACTIVE'
@@ -246,7 +246,7 @@ export default function AdminPanel({
                 <DeptIcon className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-black text-slate-900 truncate">Skip Holidays Admin</div>
+                <div className="text-xs font-black text-slate-900 truncate">Raju Tours & Travels Admin</div>
                 <div className="text-[10px] font-bold text-[#0066cc] truncate">{dept.domain}</div>
               </div>
             </div>

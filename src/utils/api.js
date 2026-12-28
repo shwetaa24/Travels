@@ -10,8 +10,7 @@ export function getApiBase() {
   // When hosted on Vercel or custom domain without VITE_API_URL env var, route API calls to Render backend
   if (
     host.endsWith('.vercel.app') ||
-    host.includes('rajutoursandtravels.com') ||
-    host.includes('skipholidays.com')
+    host.includes('rajutoursandtravels.com')
   ) {
     return 'https://rajutravels.onrender.com';
   }

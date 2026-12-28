@@ -277,7 +277,7 @@ export default function EmiHub({ onProceedWithEmi }) {
           {/* Advantages List */}
           <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200">
             <h4 className="font-extrabold text-slate-900 text-xs uppercase tracking-wider mb-3">
-              Why Book on Skip Holidays 0% EMI?
+              Why Book on Raju Tours & Travels 0% EMI?
             </h4>
             <div className="space-y-2.5 text-xs text-slate-600">
               <div className="flex items-start gap-2">

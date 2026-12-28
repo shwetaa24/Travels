@@ -154,7 +154,7 @@ export default function VisaPassport({ onSelectVisa, onSelectPassport }) {
                 </div>
 
                 <div>
-                  <h4 className="font-extrabold text-sm text-slate-900 mb-2">Why apply through Skip Holidays:</h4>
+                  <h4 className="font-extrabold text-sm text-slate-900 mb-2">Why apply through Raju Tours & Travels:</h4>
                   <div className="flex flex-wrap gap-2">
                     {currentVisa.features.map((feat, i) => (
                       <span key={i} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">

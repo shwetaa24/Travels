@@ -256,7 +256,7 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
-              {mode === 'login' ? 'Sign in to Skip Holidays' : mode === 'register' ? 'Create Your Account' : 'Reset Your Password'}
+              {mode === 'login' ? 'Sign in to Raju Tours & Travels' : mode === 'register' ? 'Create Your Account' : 'Reset Your Password'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {mode === 'forgot'
@@ -537,7 +537,7 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthSuccess }) {
           <div className="text-center text-xs text-slate-600 pt-1">
             {mode === 'login' ? (
               <>
-                New to Skip Holidays?{' '}
+                New to Raju Tours & Travels?{' '}
                 <button
                   type="button"
                   onClick={() => { setMode('register'); setError(''); setSuccessMsg(''); }}

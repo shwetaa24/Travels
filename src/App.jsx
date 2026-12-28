@@ -26,7 +26,7 @@ import CustomerAuthModal from './components/CustomerAuthModal';
 const VALID_DEPTS = ['bus', 'travels', 'flights', 'hotels', 'trains', 'insurance', 'holidays', 'activities', 'visa', 'emi'];
 
 // Detects portal & specific department admin from:
-// - Subdomains: superadmin.SkipHolidays.com | admin.SkipHolidays.com | bus.admin.SkipHolidays.com | hotel.admin.SkipHolidays.com | train.admin.SkipHolidays.com | etc.
+// - Subdomains: superadmin.rajutoursandtravels.com | admin.rajutoursandtravels.com | bus.admin.rajutoursandtravels.com | hotel.admin.rajutoursandtravels.com | train.admin.rajutoursandtravels.com | etc.
 // - URL Paths:  /superadmin | /admin | /admin/bus | /admin/travels | /admin/flights | /admin/hotels | /admin/trains | /admin/insurance | /admin/holidays | /admin/activities | /admin/visa | /admin/emi
 // - Standalone HTML files: index.html | admin.html | superadmin.html | portals/admin-bus.html | portals/admin-hotels.html | etc.
 function detectPortalState() {
@@ -55,7 +55,7 @@ function detectPortalState() {
     return { mode: 'superadmin', dept: 'bus' };
   }
 
-  // Check for department-specific subdomain (e.g. hotel.admin.SkipHolidays.com, bus.admin.SkipHolidays.com)
+  // Check for department-specific subdomain (e.g. hotel.admin.rajutoursandtravels.com, bus.admin.rajutoursandtravels.com)
   const deptAliasMap = {
     bus: 'bus',
     buses: 'bus',
@@ -168,7 +168,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // === SEPARATE SUPERADMIN PORTAL (superadmin.SkipHolidays.com | /superadmin | superadmin.html) ===
+  // === SEPARATE SUPERADMIN PORTAL (superadmin.rajutoursandtravels.com | /superadmin | superadmin.html) ===
   if (portalState.mode === 'superadmin') {
     return (
       <SuperAdminPanel
@@ -190,7 +190,7 @@ export default function App() {
     );
   }
 
-  // === PUBLIC CUSTOMER WEBSITE (SkipHolidays.com — ZERO Admin / SuperAdmin buttons) ===
+  // === PUBLIC CUSTOMER WEBSITE (rajutoursandtravels.com — ZERO Admin / SuperAdmin buttons) ===
   const handleOpenBooking = (item) => setCurrentBookingItem(item);
   const handleCloseBooking = () => setCurrentBookingItem(null);
 
@@ -347,7 +347,7 @@ export default function App() {
       {/* Slim Single-Line Legal Policy Bar (Required for Razorpay & Google OAuth) */}
       <div className="bg-white border-t border-slate-200/80 py-3 px-4 sm:px-6 text-[11px] text-slate-500">
         <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>© {new Date().getFullYear()} Skip Holidays • Rajarampuri, Kolhapur</span>
+          <span>© {new Date().getFullYear()} Raju Tours & Travels • Rajarampuri, Kolhapur</span>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-medium">
             {[
               { id: 'terms', label: 'Terms & Conditions' },

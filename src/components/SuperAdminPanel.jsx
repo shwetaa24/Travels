@@ -10,7 +10,7 @@ import { apiFetch } from '../utils/api';
 
 const DEFAULT_GATEWAY = {
   upiEnabled: true,
-  upiId: 'SkipHolidays@okhdfcbank',
+  upiId: 'Raju Tours & Travels@okhdfcbank',
   cardEnabled: true,
   netBankingEnabled: true,
   emiEnabled: true,
@@ -92,7 +92,7 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
     smtpSecure: false,
     smtpUser: '',
     smtpPass: '',
-    fromName: 'Skip Holidays Kolhapur',
+    fromName: 'Raju Tours & Travels Kolhapur',
     whatsappEnabled: true,
     whatsappProvider: 'wa_link',
     agencyWhatsappNumber: '919822012345',
@@ -223,7 +223,7 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
       return saved || [
         { id: 'LOG-104', time: 'Just now', actor: 'SuperAdmin (Master)', action: 'Opened SuperAdmin Enterprise Console', level: 'info' },
         { id: 'LOG-103', time: '14 mins ago', actor: 'Rajesh Shinde (CBS)', action: 'Issued 3 Konduskar AC Sleeper tickets (₹2,550)', level: 'success' },
-        { id: 'LOG-102', time: '1 hr ago', actor: 'SuperAdmin (Master)', action: 'Verified UPI Merchant ID SkipHolidays@okhdfcbank', level: 'success' },
+        { id: 'LOG-102', time: '1 hr ago', actor: 'SuperAdmin (Master)', action: 'Verified UPI Merchant ID Raju Tours & Travels@okhdfcbank', level: 'success' },
         { id: 'LOG-101', time: '3 hrs ago', actor: 'SuperAdmin (Master)', action: 'Paused Tawade Bypass night staff account (ADM-04)', level: 'warn' },
       ];
     } catch {
@@ -352,7 +352,7 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
   const handleExportSystem = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      platform: 'Skip Holidays Kolhapur — SuperAdmin Snapshot',
+      platform: 'Raju Tours & Travels Kolhapur — SuperAdmin Snapshot',
       settings,
       admins,
       operators,
@@ -412,7 +412,7 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
             <Lock className="w-8 h-8" />
           </div>
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">Skip Holidays Enterprise</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">Raju Tours & Travels Enterprise</span>
             <h1 className="text-2xl font-black mt-1">SuperAdmin Sign In</h1>
             <p className="text-xs text-slate-400 mt-1">Authorized administrator email &amp; password required</p>
           </div>
@@ -481,10 +481,10 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
               </div>
               <div>
                 <div className="text-sm font-black tracking-tight text-white">
-                  superadmin.<span className="text-amber-400">SkipHolidays</span>
+                  superadmin.<span className="text-amber-400">Raju Tours & Travels</span>
                 </div>
                 <div className="text-[9px] font-bold uppercase tracking-widest text-amber-400/80">
-                  superadmin.SkipHolidays.com
+                  superadmin.rajutoursandtravels.com
                 </div>
               </div>
             </div>
@@ -1164,7 +1164,7 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
                         type="email"
                         value={notifConfig.adminEmail || ''}
                         onChange={(e) => setNotifConfig({ ...notifConfig, adminEmail: e.target.value })}
-                        placeholder="admin@SkipHolidays.com"
+                        placeholder="admin@rajutoursandtravels.com"
                         className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-xs font-semibold text-amber-200"
                       />
                     </div>
@@ -1212,7 +1212,7 @@ export default function SuperAdminPanel({ onBackToAdmin, onExitToSite }) {
                   <div className="text-[11px] text-slate-300 bg-slate-900/90 border border-slate-800 p-3 rounded-xl space-y-1">
                     <strong className="text-amber-300 block">How to get your real 16-digit Gmail App Password (1 min):</strong>
                     <div>1. Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer" className="text-sky-400 underline">myaccount.google.com/apppasswords</a> (2-Step Verification must be ON).</div>
-                    <div>2. Type App Name <strong>Skip Holidays</strong> ➔ click <strong>Create</strong> ➔ copy the 16-letter code.</div>
+                    <div>2. Type App Name <strong>Raju Tours & Travels</strong> ➔ click <strong>Create</strong> ➔ copy the 16-letter code.</div>
                     <div>3. Paste your real Gmail & 16-letter code above ➔ click <strong>Verify Real SMTP Login</strong> ➔ <strong>Save</strong>!</div>
                   </div>
 

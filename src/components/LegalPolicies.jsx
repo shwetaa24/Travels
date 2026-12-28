@@ -32,7 +32,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
     e.preventDefault();
     setDelError('');
     setDelResult(null);
-    if (!window.confirm(`Permanently delete your Skip Holidays account and personal data for ${delEmail}? This cannot be undone.`)) {
+    if (!window.confirm(`Permanently delete your Raju Tours & Travels account and personal data for ${delEmail}? This cannot be undone.`)) {
       return;
     }
     setDelLoading(true);
@@ -88,7 +88,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
           <>
             <div className="border-b border-slate-100 pb-4">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Terms &amp; Conditions</h1>
-              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Raju Tours & Travels (Rajarampuri, Kolhapur)</p>
             </div>
 
             <div className="space-y-4">
@@ -102,7 +102,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
               <div>
                 <h2 className="font-bold text-slate-900 mb-1">2. Role as Authorized Travel Agency</h2>
                 <p>
-                  Skip Holidays operates as an authorized multi-service travel booking agency in Kolhapur. Tickets, accommodations, insurance policies, and tour itineraries are fulfilled in coordination with respective operators, airlines, railways, hotels, insurers, and embassies, whose carrier terms also apply.
+                  Raju Tours & Travels operates as an authorized multi-service travel booking agency in Kolhapur. Tickets, accommodations, insurance policies, and tour itineraries are fulfilled in coordination with respective operators, airlines, railways, hotels, insurers, and embassies, whose carrier terms also apply.
                 </p>
               </div>
 
@@ -141,7 +141,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
           <>
             <div className="border-b border-slate-100 pb-4">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Privacy Policy</h1>
-              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Raju Tours & Travels (Rajarampuri, Kolhapur)</p>
             </div>
 
             <div className="space-y-4">
@@ -197,7 +197,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
           <>
             <div className="border-b border-slate-100 pb-4">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Cancellation &amp; Refund Policy</h1>
-              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Raju Tours & Travels (Rajarampuri, Kolhapur)</p>
             </div>
 
             <div className="space-y-4">
@@ -245,14 +245,14 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
           <>
             <div className="border-b border-slate-100 pb-4">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Account &amp; Data Deletion Policy</h1>
-              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Raju Tours & Travels (Rajarampuri, Kolhapur)</p>
             </div>
 
             <div className="space-y-4">
               <div>
                 <h2 className="font-bold text-slate-900 mb-1">1. Your Right to Delete Account &amp; Personal Data</h2>
                 <p>
-                  You can permanently delete your Skip Holidays account (created via Google Sign-In or Email &amp; Password) and associated personal data at any time using the self-service form below, or by emailing <strong>rajutravels09@gmail.com</strong> with the subject &ldquo;Account Deletion Request&rdquo;.
+                  You can permanently delete your Raju Tours & Travels account (created via Google Sign-In or Email &amp; Password) and associated personal data at any time using the self-service form below, or by emailing <strong>rajutravels09@gmail.com</strong> with the subject &ldquo;Account Deletion Request&rdquo;.
                 </p>
               </div>
 
@@ -341,14 +341,14 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
           <>
             <div className="border-b border-slate-100 pb-4">
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">E-Ticket &amp; Service Delivery Policy</h1>
-              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Skip Holidays (Rajarampuri, Kolhapur)</p>
+              <p className="text-xs text-slate-500 mt-1">Last updated: December 2026 • Raju Tours & Travels (Rajarampuri, Kolhapur)</p>
             </div>
 
             <div className="space-y-4">
               <div>
                 <h2 className="font-bold text-slate-900 mb-1">1. Instant Digital Delivery</h2>
                 <p>
-                  Skip Holidays provides digital travel booking services (no physical shipping required for tickets). Immediately upon successful payment confirmation, your official E-Ticket, PNR, and Boarding Pass are delivered electronically to your registered <strong>Email Address</strong> and <strong>WhatsApp</strong>, and remain accessible inside <strong>My Bookings</strong>.
+                  Raju Tours & Travels provides digital travel booking services (no physical shipping required for tickets). Immediately upon successful payment confirmation, your official E-Ticket, PNR, and Boarding Pass are delivered electronically to your registered <strong>Email Address</strong> and <strong>WhatsApp</strong>, and remain accessible inside <strong>My Bookings</strong>.
                 </p>
               </div>
 
@@ -371,7 +371,7 @@ export default function LegalPolicies({ initialSection = 'terms', onSectionChang
 
         {/* Official Grievance & Contact Block */}
         <div className="pt-5 border-t border-slate-100 bg-slate-50 rounded-xl p-4 sm:p-5 text-xs space-y-1.5">
-          <div className="font-bold text-slate-900">Grievance &amp; Support Contact — Skip Holidays</div>
+          <div className="font-bold text-slate-900">Grievance &amp; Support Contact — Raju Tours & Travels</div>
           <div className="flex items-start gap-2 text-slate-600">
             <MapPin className="w-3.5 h-3.5 text-[#0066cc] shrink-0 mt-0.5" />
             <span>Rajkumar Teli (M. A), Manager &amp; Director — 2019, Yashwant Park, Nr. Dattaji Park, 8th Lane, Rajarampuri, Kolhapur – 416008</span>

@@ -62,7 +62,7 @@ export default function Footer({ setActiveTab, openEmiCalculator }) {
                 <Bus className="w-5 h-5" />
               </div>
               <span className="text-xl font-black text-white">
-                Skip<span className="text-orange-400">Holidays</span>
+                Raju <span className="text-orange-400">Tours &amp; Travels</span>
               </span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
@@ -79,7 +79,7 @@ export default function Footer({ setActiveTab, openEmiCalculator }) {
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-brand-400" />
-                <span>SkipHolidayskolhapur@gmail.com</span>
+                <span>Raju Tours & Travelskolhapur@gmail.com</span>
               </div>
             </div>
           </div>
@@ -176,7 +176,7 @@ export default function Footer({ setActiveTab, openEmiCalculator }) {
         {/* Bottom copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
-            © {new Date().getFullYear()} Skip Holidays Kolhapur. All rights reserved.
+            © {new Date().getFullYear()} Raju Tours & Travels Kolhapur. All rights reserved.
           </div>
           <div className="flex items-center gap-4 text-[11px]">
             <span>Privacy Policy</span>
